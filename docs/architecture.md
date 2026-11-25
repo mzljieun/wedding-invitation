@@ -10,7 +10,9 @@
 src/
 ├── main.jsx                   # React 실행과 전역 CSS
 ├── app/
-│   └── App.jsx                # 쿼리 판별, 페이지 지연 로딩
+│   ├── App.jsx                # 쿼리 판별
+│   ├── WeddingExperience.jsx  # 표지와 로딩 덮개 조합
+│   └── experience.css         # 페이지 페이드
 ├── pages/
 │   ├── ComingSoonPage.jsx
 │   ├── coming-soon.css
@@ -28,7 +30,8 @@ src/
 │   ├── wedding.js             # 예식, 가족 연락처, 예시 계좌
 │   └── gallery.js             # 사진 import와 목록
 ├── hooks/
-│   └── useScrollReveal.js
+│   ├── useScrollReveal.js
+│   └── useIntroTransition.js
 ├── styles/
 │   ├── global.css             # 리셋, body 기본값
 │   └── wedding.css            # 청첩장 테마와 모션
@@ -83,4 +86,6 @@ main → App → pages → 영역 컴포넌트 순서로 조립합니다. 컴포
 
 ## 페이지 로딩 인트로
 
-App의 Suspense fallback은 components/wedding/loading/WeddingLoading.jsx를 사용합니다. 짧은 이름은 data/wedding.js의 shortName으로 관리합니다. App이 app/loadWeddingPage.js의 350ms 표시 지연을 전달하며, 컴포넌트가 사라질 때 타이머를 정리합니다. 350ms 이내 로딩은 지연 없이 통과하고, 그 이상 걸린 경우 인트로를 약 900ms 읽을 수 있도록 페이지 모듈 반환 시점을 조절합니다. 이미 1250ms 이상 걸린 로딩에는 추가 대기가 없습니다. loading.css에는 아이보리 배경과 한 번의 600ms 페이드 인이 있으며 동작 줄이기 설정에서는 애니메이션을 적용하지 않습니다.
+App은 미리보기일 때 WeddingExperience를 표시합니다. 이 컴포넌트는 실제 WeddingPage를 지연 로딩하고, 그 위에 WeddingLoading을 별도 덮개로 표시합니다. 전환 상태는 useIntroTransition이 관리하며, Cover의 표지 load·decode 준비 콜백으로 시작합니다. 모듈 반환을 강제로 늦추던 loadWeddingPage.js는 제거했습니다. 구체적인 상태와 시간은 [인트로 설계](intro.md)를 참고합니다.
+
+선행 구조 리팩터링과 이전 로딩 시간 조정은 20e0bc6에 저장되었습니다. 이후 크로스페이드 변경은 별도로 검토할 수 있게 미커밋으로 남깁니다.

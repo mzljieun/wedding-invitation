@@ -1,4 +1,7 @@
 .wedding-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
   display: grid;
   min-height: 100svh;
   padding: 32px 24px;
@@ -7,6 +10,8 @@
   color: #46554d;
   text-align: center;
 }
+
+html:has(.wedding-loading), body:has(.wedding-loading) { overflow: hidden; }
 
 .wedding-loading__content { padding-bottom: 24px; }
 
@@ -56,7 +61,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .wedding-loading { transition: opacity 500ms ease 100ms; }
+  .wedding-loading.is-leaving { opacity: 0; }
   .wedding-loading__content { animation: wedding-loading-enter 600ms ease-out both; }
+  .wedding-loading.is-leaving .wedding-loading__content {
+    animation: none;
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 220ms ease, transform 220ms ease;
+  }
 
   @keyframes wedding-loading-enter {
     from { opacity: 0; transform: translateY(5px); }

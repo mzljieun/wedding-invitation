@@ -1,9 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 import ComingSoonPage from '../pages/ComingSoonPage.jsx';
-import WeddingLoading from '../components/wedding/loading/WeddingLoading.jsx';
-import loadWeddingPage, { INTRO_DELAY_MS } from './loadWeddingPage.js';
-
-const WeddingPage = lazy(loadWeddingPage);
+import WeddingExperience from './WeddingExperience.jsx';
 
 export default function App() {
   const preview = new URLSearchParams(window.location.search).get('preview');
@@ -15,7 +12,5 @@ export default function App() {
       : '모바일 청첩장을 준비하고 있습니다';
   }, [isPreview]);
 
-  return isPreview
-    ? <Suspense fallback={<WeddingLoading delay={INTRO_DELAY_MS} />}><WeddingPage /></Suspense>
-    : <ComingSoonPage />;
+  return isPreview ? <WeddingExperience /> : <ComingSoonPage />;
 }

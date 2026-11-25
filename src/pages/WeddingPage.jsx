@@ -9,12 +9,12 @@ import WeddingGifts from '../components/wedding/gifts/WeddingGifts.jsx';
 import WeddingFooter from '../components/wedding/footer/WeddingFooter.jsx';
 import '../styles/wedding.css';
 
-export default function WeddingPage() {
+export default function WeddingPage({ onCoverReady, revealed }) {
   const container = useRef(null);
-  useScrollReveal(container);
+  useScrollReveal(container, revealed);
   return (
     <main className="wedding-preview" ref={container}>
-      <Cover />
+      <Cover onReady={onCoverReady} />
       <Invitation />
       <WeddingSchedule />
       <WeddingGallery />
