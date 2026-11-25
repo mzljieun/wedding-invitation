@@ -1,0 +1,94 @@
+# 조회 API 계약
+
+상태: 설계. 도메인은 Workers 생성 시 결정하며 아래 경로는 예정입니다.
+
+## 경로
+
+| 메서드·경로 | 용도 | 호출 시점 |
+| --- | --- | --- |
+| GET /api/v1/health | 서비스 생존 확인, 개인정보 없음 | 개발·운영 확인 |
+| GET /api/v1/contacts | 공개 대상으로 지정한 연락처 | 연락하기를 처음 열 때 |
+| GET /api/v1/accounts | 공개 계좌, 신랑·신부측 목록 | 마음 전하실 곳을 처음 열 때 |
+| GET /api/v1/photos | 공개된 사진 목록·순서, 초기 약 20장 | 페이지 표시 후 비동기로 1회 |
+| GET 또는 HEAD /api/v1/media/:photoId/:revision/:variant | 공개 사진의 허용된 크기만 전달 | 썸네일 진입·확대 클릭 |
+| OPTIONS /api/v1/* | 필요한 CORS 사전 요청 | 브라우저 |
+
+건강 확인을 제외한 모든 데이터·미디어 요청은 publication_settings.status=published를 확인합니다. draft·closed이면 데이터 없이 404 INVITATION_UNAVAILABLE로 응답합니다. GET/HEAD/OPTIONS 외 요청은 405이며 public POST·PUT·PATCH·DELETE나 관리자 우회 경로를 만들지 않습니다. 조회 권한은 하객 인증을 의미하지 않습니다.
+
+photos에는 전체 목록만 내려주고 이미지 20장 전체를 미리 다운로드하지 않습니다. 썸네일은 lazy loading, full은 확대할 때와 필요한 인접 사진만 요청합니다. 목록 응답 상한은 초기 30장으로 정하며 요청으로 임의 증가시킬 수 없게 합니다.
+
+## 응답 규칙
+
+JSON 성공 응답은 version과 data를 포함합니다. id와 role·side는 표시 문구와 별개의 안정적인 값입니다. 전화·좌표·미설정 링크는 빈 문자열 대신 null로 통일합니다. URL은 서버가 생성·검증하며 임의의 외부 URL을 대신 조회하는 기능은 없습니다.
+
+아래는 가짜 데이터 예시입니다. 실제 데이터 등록은 설계·테스트와 분리합니다.
+
+```json
+{
+  "version": 1,
+  "data": {
+    "families": [
+      {
+        "side": "bride",
+        "members": [
+          {"id": "bride", "role": "bride", "name": "예시 신부", "phone": null}
+        ]
+      }
+    ]
+  }
+}
+```
+
+예식 기본 정보와 정적 표지를 위한 API는 제공하지 않습니다. 응답의 version은 서버 데이터 버전으로, 정적 안내 버전과 비교하지 않습니다.
+
+계좌 응답은 groups 아래 side와 accounts를 둡니다. 항목은 id·holder·bank·number이며 목록이 없으면 빈 배열입니다. 사진 metadata는 아래와 같습니다.
+
+```json
+{
+  "version": 1,
+  "data": {
+    "photos": [
+      {
+        "id": "gallery-01",
+        "revision": "v1",
+        "alt": "예시 웨딩 사진",
+        "thumbnail": {"url": "/api/v1/media/gallery-01/v1/thumbnail", "width": 800, "height": 1200},
+        "full": {"url": "/api/v1/media/gallery-01/v1/full", "width": 1200, "height": 1800}
+      }
+    ]
+  }
+}
+```
+
+이 계약의 URL은 API 호스트 기준 상대 경로입니다. GitHub Pages 호스트에 잘못 연결하지 않도록 프런트 API 어댑터에서 API base URL을 기준으로 해석합니다.
+
+## 오류 규칙
+
+| 상태 | code | 처리 |
+| --- | --- | --- |
+| 404 | INVITATION_UNAVAILABLE | 서버 정보 공개 전·종료 상태. 해당 영역에 준비 안내 |
+| 404 | MEDIA_NOT_FOUND | 비공개·없는 사진·이전 revision·허용하지 않은 variant |
+| 405 | METHOD_NOT_ALLOWED | 쓰기 메서드 거부, Allow 헤더 포함 |
+| 429 | TOO_MANY_REQUESTS | 요청 제한을 구현한 경우, Retry-After 포함 |
+| 503 | SERVICE_UNAVAILABLE | DB·스토리지 장애, 내부 오류와 자격 증명 미노출 |
+
+오류 형태는 {"error":{"code":"SERVICE_UNAVAILABLE","message":"잠시 후 다시 시도해 주세요."}}로 통일합니다. 예외 스택·SQL·DB row·계좌·비밀값을 응답하지 않습니다. 데이터가 부분적으로 비어 있는 정상 상태와 장애를 구분합니다.
+
+## 미디어 접근
+
+photoId·revision·variant를 D1의 공개 metadata와 대조한 뒤 지정된 object_key만 조회합니다. 클라이언트가 R2 객체 경로·파일 목록·외부 URL을 넘길 수 없게 합니다. 임의 변환 파라미터와 원본 파일 다운로드는 제공하지 않습니다. Content-Type, Content-Length, nosniff를 명시하고 MIME을 허용 목록으로 제한합니다.
+
+JSON은 Cache-Control: no-store로 시작합니다. 이미지도 Worker/CDN 공유 캐시는 초기에는 사용하지 않고, 브라우저 캐시만 private, max-age=300으로 둡니다. 공개 중단 뒤 새 네트워크 요청은 차단되지만 이미 받은 사진이나 최대 5분의 브라우저 캐시는 회수할 수 없습니다. 200명 규모에서는 즉시 제어를 우선하고 캐시는 측정 뒤 확장합니다.
+
+## 프런트 연결과 실패 처리
+
+- 기본 표지·이름·일시·장소·초대 문구는 서버 요청 없이 즉시 렌더링합니다. 인트로는 기존 정적 표지 load/decode만 기다리며, 표지 오류 때도 기본 안내로 넘어갑니다.
+- API base URL만 VITE_API_BASE_URL로 관리합니다. 이 URL은 비밀이 아닙니다.
+- 한 API 어댑터에서 응답 검증·상대 URL 변환·8초 타임아웃·AbortController를 관리합니다. 날짜·기본 안내를 API로 변환하지 않습니다.
+- 갤러리는 페이지 표시 후 목록을 1회 요청하고 실제 이미지는 필요할 때만 내려받습니다. 이 요청을 인트로 완료 조건에 넣지 않습니다.
+- 연락처·계좌는 해당 영역을 처음 열 때 조회합니다. 자동 재시도는 초기에는 사용하지 않고 영역별 사용자 재시도 버튼을 제공합니다. 404 공개 전 상태와 503 장애를 구분합니다.
+- 장애 안내는 해당 모달/영역 안에만 표시하며 기본 안내를 가리지 않습니다. 숨겨 둔 실제 static 연락처·계좌로 대체하지 않습니다.
+- 사진 한 장의 실패가 다른 사진·전체 청첩장을 막지 않게 합니다. API 데이터는 세션 메모리에서만 유지하고 개인정보를 localStorage에 저장하지 않습니다.
+- 서로 다른 응답의 version이 다르더라도 각 영역을 독립적으로 표시합니다. 같은 version을 맞추기 위한 전역 재조회·자동 반복은 하지 않습니다. 사용자가 재시도하면 해당 영역만 갱신합니다.
+
+기본 준비 화면도 서버 요청 없이 유지합니다. API 구현 전에는 현재 가짜 데이터가 있는 정적 가든 화면이 계속 동작하며, 연결 구현 단계에서 연락처·계좌·갤러리만 전환합니다.
