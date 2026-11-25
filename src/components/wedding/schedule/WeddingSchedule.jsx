@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import calendarFile from './assets/wedding.ics?url';
+import calendarFile from '../../../assets/calendar/wedding.ics?url';
 import './schedule.css';
+import { wedding } from '../../../data/wedding.js';
 
-const year = 2027;
-const month = 2;
-const weddingDay = 6;
-const weddingStart = '2027-03-06T13:00:00+09:00';
+const [year, monthNumber, weddingDay] = wedding.date.split('-').map(Number);
+const month = monthNumber - 1;
+const weddingStart = wedding.dateTime;
 const weddingTimestamp = Date.parse(weddingStart);
 const clockUnits = [['일', 86_400], ['시', 3_600], ['분', 60], ['초', 1]];
 const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
@@ -41,9 +41,9 @@ export default function WeddingSchedule() {
     <section className="wedding-schedule" aria-labelledby="schedule-title">
       <p className="wedding-schedule__label" lang="en">SAVE THE DATE</p>
       <h2 id="schedule-title">예식 일정</h2>
-      <p><time dateTime={weddingStart}>2027년 3월 6일 토요일 오후 1시</time></p>
+      <p><time dateTime={weddingStart}>{wedding.dateLabel}</time></p>
       <table>
-        <caption>2027년 3월</caption>
+        <caption>{year}년 {monthNumber}월</caption>
         <thead><tr>{weekdays.map(day => <th key={day} scope="col">{day}</th>)}</tr></thead>
         <tbody>
           {Array.from({ length: weekCount }, (_, week) => (
@@ -52,7 +52,7 @@ export default function WeddingSchedule() {
                 const day = week * 7 + column - firstWeekday + 1;
                 return (
                   <td key={weekday}>
-                    {day === weddingDay ? <span className="wedding-schedule__marked" aria-label="6일, 예식일">6</span>
+                    {day === weddingDay ? <span className="wedding-schedule__marked" aria-label={`${weddingDay}일, 예식일`}>{weddingDay}</span>
                       : day >= 1 && day <= lastDay ? day : null}
                   </td>
                 );

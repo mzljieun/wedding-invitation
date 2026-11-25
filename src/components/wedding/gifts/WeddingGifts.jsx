@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
 import './gifts.css';
+import { accountGroups } from '../../../data/wedding.js';
 
-// Real accounts should only be added with the account holder's consent.
-const sides = [
-  { label: '신랑측', accounts: [] },
-  { label: '신부측', accounts: [
-    { holder: '신부 이지은', bank: '국민은행', number: '123456-01-123456', example: true },
-  ] },
-];
 
 export default function WeddingGifts() {
   const [feedback, setFeedback] = useState(null);
@@ -36,7 +30,7 @@ export default function WeddingGifts() {
         모든 분께 진심으로 감사드립니다.
       </p>
       <div className="wedding-gifts__groups">
-        {sides.map(({ label, accounts }) => (
+        {accountGroups.map(({ label, accounts }) => (
           <details key={label}>
             <summary>{label} 마음 전하기 <span aria-hidden="true" /></summary>
             {accounts.length === 0 ? (

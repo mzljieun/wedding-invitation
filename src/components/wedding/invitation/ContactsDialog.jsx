@@ -1,13 +1,5 @@
 import { useRef } from 'react';
-
-export const families = [
-  { side: '신랑측', relation: '아들', couple: { role: '신랑', name: '이승훈', phone: '' }, parents: [
-    { role: '아버지', name: '', phone: '' }, { role: '어머니', name: '', phone: '' },
-  ] },
-  { side: '신부측', relation: '딸', couple: { role: '신부', name: '이지은', phone: '' }, parents: [
-    { role: '아버지', name: '', phone: '' }, { role: '어머니', name: '', phone: '' },
-  ] },
-];
+import { families } from '../../../data/wedding.js';
 
 function Icon({ type }) {
   const paths = {
@@ -21,7 +13,7 @@ function Icon({ type }) {
   </svg>;
 }
 
-export default function WeddingContacts() {
+export default function ContactsDialog() {
   const dialog = useRef(null);
   const pressedBackdrop = useRef(false);
 

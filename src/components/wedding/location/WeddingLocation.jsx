@@ -1,11 +1,10 @@
 import { useRef } from 'react';
-import venueMap from './assets/venue-map.png';
+import venueMap from '../../../assets/maps/venue-map.png';
 import VenueNaverMap from './VenueNaverMap.jsx';
 import './location.css';
+import { wedding } from '../../../data/wedding.js';
 
-const venueAddress = '서울특별시 서초구 서초중앙로 14';
-const parkingAddress = '서울특별시 서초구 서초중앙로2길 10';
-const naverMap = 'https://map.naver.com/p/entry/place/12023277?placePath=%2Fhome';
+const { address: venueAddress, parkingAddress, naverMap } = wedding;
 const mapAlt = '더화이트베일 약도: 남부터미널역 4번 출구에서 예식장으로 오는 길과 맞은편 전용 주차타워 위치';
 
 function sharedLink(value) {
@@ -31,9 +30,9 @@ export default function WeddingLocation() {
       <p className="wedding-location__label" lang="en">LOCATION</p>
       <h2 id="location-title">오시는 길</h2>
       <div className="wedding-location__venue">
-        <h3>더 화이트 베일 4층 W Hall</h3>
+        <h3>{wedding.venue}</h3>
         <p>{venueAddress}</p>
-        <a className="wedding-location__telephone" href="tel:0234745000">Tel. 02-3474-5000</a>
+        <a className="wedding-location__telephone" href={`tel:${wedding.phone}`}>Tel. {wedding.phoneLabel}</a>
       </div>
       <VenueNaverMap>
         <a className="wedding-location__overview" href={naverMap} target="_blank" rel="noopener noreferrer"
@@ -42,10 +41,10 @@ export default function WeddingLocation() {
           <span>예식장 제공 공식 약도 · 네이버지도 열기 ↗</span>
         </a>
       </VenueNaverMap>
-      <button className="wedding-location__map" type="button" onClick={() => mapDialog.current.showModal()} aria-haspopup="dialog">
+      {/* <button className="wedding-location__map" type="button" onClick={() => mapDialog.current.showModal()} aria-haspopup="dialog">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15" /></svg>
         약도 이미지 보기
-      </button>
+      </button> */}
       <div className="wedding-location__directions">
         <div>
           <h3>내비게이션</h3>

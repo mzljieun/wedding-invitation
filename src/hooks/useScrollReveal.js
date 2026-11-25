@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 
-export default function useScrollReveal(container, enabled) {
+export default function useScrollReveal(container) {
   useEffect(() => {
     const root = container.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!enabled || !root || motion.matches || !('IntersectionObserver' in window)) return;
+    if (!root || motion.matches || !('IntersectionObserver' in window)) return;
 
     // Observe sections rather than every paragraph, so the reading rhythm stays calm.
     const sections = [...root.children].filter(element =>
@@ -45,5 +45,5 @@ export default function useScrollReveal(container, enabled) {
       root.removeEventListener('focusin', onFocus);
       sections.forEach(section => delete section.dataset.reveal);
     };
-  }, [container, enabled]);
+  }, [container]);
 }

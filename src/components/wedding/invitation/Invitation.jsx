@@ -1,4 +1,5 @@
-import WeddingContacts, { families } from './WeddingContacts.jsx';
+import ContactsDialog from './ContactsDialog.jsx';
+import { families } from '../../../data/wedding.js';
 import './invitation.css';
 
 export default function Invitation() {
@@ -18,7 +19,7 @@ export default function Invitation() {
           </p>
         ))}
       </div>
-      <WeddingContacts />
+      <ContactsDialog />
     </section>
   );
 }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import './footer.css';
+import { couple, wedding } from '../../../data/wedding.js';
 
-const url = 'https://mzljieun.github.io/wedding-invitation/';
-const title = '이승훈 · 이지은 결혼합니다';
+const url = wedding.publicUrl;
+const title = `${couple.groom.name} · ${couple.bride.name} 결혼합니다`;
 const shareText = `${title}\n${url}`;
 const icons = {
   share: 'M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',

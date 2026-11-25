@@ -1,4 +1,6 @@
-export default function ComingSoon() {
+import './coming-soon.css';
+
+export default function ComingSoonPage() {
   return (
     <main className="invitation">
       <p className="eyebrow">A LITTLE NOTE FOR YOU</p>

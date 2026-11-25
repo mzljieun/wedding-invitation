@@ -1,17 +1,7 @@
 import { useRef, useState } from 'react';
-import cover from './assets/cover.jpg';
-import coverSmall from './assets/cover-small.jpg';
-import first from './assets/gallery-01.jpg';
-import firstSmall from './assets/gallery-01-small.jpg';
-import second from './assets/gallery-02.jpg';
-import secondSmall from './assets/gallery-02-small.jpg';
+import { photos } from '../../../data/gallery.js';
 import './gallery.css';
 
-const photos = [
-  { full: cover, thumbnail: coverSmall, alt: '우산을 든 승훈과 지은의 흑백 웨딩 사진', landscape: true },
-  { full: first, thumbnail: firstSmall, alt: '승훈과 지은의 두 번째 웨딩 사진' },
-  { full: second, thumbnail: secondSmall, alt: '승훈과 지은의 세 번째 웨딩 사진' },
-];
 
 export default function WeddingGallery() {
   const dialog = useRef(null);

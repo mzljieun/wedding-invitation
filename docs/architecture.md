@@ -1,0 +1,86 @@
+# 프로젝트 구조
+
+## 목표와 범위
+
+가든 시안 한 가지를 유지하면서 화면 코드, 변경할 데이터, 공통 동작과 자산의 위치를 쉽게 찾을 수 있도록 정리합니다. 화면 디자인과 기존 기능을 유지하는 리팩터링입니다. 라이브러리 추가, 화면 재설계, 배포와 외부 서비스 설정은 제외합니다.
+
+## 폴더 트리
+
+```text
+src/
+├── main.jsx                   # React 실행과 전역 CSS
+├── app/
+│   └── App.jsx                # 쿼리 판별, 페이지 지연 로딩
+├── pages/
+│   ├── ComingSoonPage.jsx
+│   ├── coming-soon.css
+│   └── WeddingPage.jsx        # 영역 순서 조합, 스크롤 훅 연결
+├── components/wedding/
+│   ├── loading/               # WeddingLoading + loading.css
+│   ├── cover/                 # Cover.jsx + cover.css
+│   ├── invitation/            # Invitation, ContactsDialog + CSS
+│   ├── schedule/              # WeddingSchedule + CSS
+│   ├── gallery/               # WeddingGallery + CSS
+│   ├── location/              # WeddingLocation, VenueNaverMap + CSS
+│   ├── gifts/                 # WeddingGifts + CSS
+│   └── footer/                # WeddingFooter + CSS
+├── data/
+│   ├── wedding.js             # 예식, 가족 연락처, 예시 계좌
+│   └── gallery.js             # 사진 import와 목록
+├── hooks/
+│   └── useScrollReveal.js
+├── styles/
+│   ├── global.css             # 리셋, body 기본값
+│   └── wedding.css            # 청첩장 테마와 모션
+└── assets/
+    ├── images/                # 가든 표지와 갤러리
+    ├── maps/                  # 예식장 제공 공식 약도
+    └── calendar/              # wedding.ics
+```
+
+## 책임과 의존 방향
+
+main → App → pages → 영역 컴포넌트 순서로 조립합니다. 컴포넌트는 data를 읽고, data는 컴포넌트를 import하지 않습니다. 화면 순서는 WeddingPage가 결정하며, 각 영역의 상태와 모달은 해당 영역 내부에 둡니다. ContactsDialog를 다른 화면에서 데이터 저장소처럼 import하던 의존을 제거했습니다.
+
+여러 페이지에 쓸 근거가 없는 모달·아이콘·작은 함수를 억지로 공통화하지 않습니다. CSS Modules, TypeScript, 라우터와 상태관리 도구도 이번에 도입하지 않습니다. CSS는 기존 클래스 이름을 유지해 이동으로 생길 시각적 변경을 줄입니다.
+
+## 가든 선택 후 정리
+
+- Cover는 가든 사진만 import합니다. pearl 여부를 판단하던 JSX·CSS 분기를 제거했습니다.
+- pearl·retro 표지와 미사용 venue-overview.svg는 현재 소스에서 제거했습니다. 이전 시안은 design/pearl-blue 및 기존 커밋에 보존되어 있습니다.
+- 기본 주소는 준비 화면입니다. `?preview=garden`과 기존 별칭 `?preview=cover` 모두 가든 청첩장을 표시합니다.
+- root의 style.css를 제거하고 공통 기본값은 global.css, 준비 화면 스타일은 coming-soon.css로 옮겼습니다. 준비 화면의 h1·footer는 해당 페이지 안으로 선택자 범위를 제한했습니다. 청첩장 푸터의 기존 글꼴 크기와 자간은 컴포넌트 CSS에 명시했습니다.
+
+## 어디를 수정할까요?
+
+| 변경할 내용 | 위치 |
+| --- | --- |
+| 이름·예식·공유 주소·연락처·계좌 | src/data/wedding.js |
+| 사진 순서·설명·썸네일 | src/data/gallery.js |
+| 날짜 변경 시 일정 파일 | src/assets/calendar/wedding.ics |
+| 표지 문구·구도 | components/wedding/cover |
+| 화면 영역 순서 | pages/WeddingPage.jsx |
+| 등장 시점 | hooks/useScrollReveal.js |
+| 등장 속도·테마 | styles/wedding.css |
+| 준비 화면과 미리보기 진입 | app/App.jsx |
+
+날짜의 원본 값과 화면 표시 문구는 wedding.js에서 함께 관리합니다. 캘린더는 원본 날짜에서 계산하지만, 다운로드용 ICS는 별도 정적 파일이므로 날짜를 바꿀 때 함께 수정해야 합니다. 계좌는 예시 표시를 유지하며 연락처 미등록 상태도 그대로입니다.
+
+## 작업 순서와 완료 기준
+
+선행 작업을 eb88765로 커밋한 뒤, 파일 이동·import 갱신 → 단일 표지 정리 → 데이터 추출 → 스타일 분리 → 기능 검증 순서로 진행했습니다. 다음을 완료 기준으로 삼습니다.
+
+- 깨진 import 없이 프로덕션 빌드가 성공합니다.
+- 기본 준비 화면과 두 로컬 쿼리 주소의 동작을 유지합니다.
+- 사진·달력·연락처·약도·계좌 펼침·공유창·모션이 동작합니다.
+- 이전 시안의 표지 자산이 빌드에 포함되지 않습니다.
+
+## 검증 결과와 제한
+
+브라우저에서 가든 표지, 연락처 모달, 갤러리 확대·다음 사진·닫기, 약도 모달, 공유창 열기·닫기, 예시 계좌 펼침과 준비 화면을 확인했습니다. 로드된 이미지 누락이 없고, 각 본문의 모션 시간이 0.9초임을 확인했습니다. 검사 중 발견한 훅의 남은 enabled 참조는 제거했습니다.
+
+최종 npm run build와 git diff --check가 통과했습니다. 모든 상대 import의 대상 파일이 존재하고, 예식 날짜·UTC 시각·ICS 일정·가족 데이터 참조·예시 계좌 표시가 일치하는 것을 검사했습니다. 빌드 결과에 가든 표지만 포함되고 pearl·retro 표지는 제외됨을 확인했습니다. 실제 휴대폰 스와이프, 전화·문자·지도 앱 전환, 실제 공유 전송은 이번 검증에서 실행하지 않습니다. 리팩터링은 미커밋 상태로 검토할 수 있게 남기며 공개 배포는 하지 않습니다.
+
+## 페이지 로딩 인트로
+
+App의 Suspense fallback은 components/wedding/loading/WeddingLoading.jsx를 사용합니다. 짧은 이름은 data/wedding.js의 shortName으로 관리합니다. App이 app/loadWeddingPage.js의 350ms 표시 지연을 전달하며, 컴포넌트가 사라질 때 타이머를 정리합니다. 350ms 이내 로딩은 지연 없이 통과하고, 그 이상 걸린 경우 인트로를 약 900ms 읽을 수 있도록 페이지 모듈 반환 시점을 조절합니다. 이미 1250ms 이상 걸린 로딩에는 추가 대기가 없습니다. loading.css에는 아이보리 배경과 한 번의 600ms 페이드 인이 있으며 동작 줄이기 설정에서는 애니메이션을 적용하지 않습니다.

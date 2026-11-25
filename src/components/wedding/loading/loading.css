@@ -1,0 +1,65 @@
+.wedding-loading {
+  display: grid;
+  min-height: 100svh;
+  padding: 32px 24px;
+  place-items: center;
+  background: #f8f6f0;
+  color: #46554d;
+  text-align: center;
+}
+
+.wedding-loading__content { padding-bottom: 24px; }
+
+.wedding-loading__names {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  font-family: AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+  font-size: clamp(27px, 7vw, 33px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .1em;
+}
+
+.wedding-loading__names i {
+  color: #9b927e;
+  font: italic .8em Baskerville, Georgia, serif;
+  letter-spacing: 0;
+}
+
+.wedding-loading__line {
+  display: block;
+  width: 24px;
+  height: 1px;
+  margin: 22px auto 20px;
+  background: #cec8b8;
+}
+
+.wedding-loading__caption {
+  margin: 0;
+  color: #8b8c7c;
+  font: 10px/1.6 Georgia, serif;
+  letter-spacing: .24em;
+}
+
+.wedding-loading__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wedding-loading__content { animation: wedding-loading-enter 600ms ease-out both; }
+
+  @keyframes wedding-loading-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
