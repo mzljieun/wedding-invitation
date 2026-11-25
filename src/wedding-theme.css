@@ -1,7 +1,30 @@
 .wedding-preview {
-  --wedding-paper: #fcf7ec;
-  --wedding-ink: #29443a;
-  --wedding-muted: #526258;
-  --wedding-rule: #ded8ca;
-  --wedding-photo-mat: #e9e2d5;
+  --wedding-paper: #f7f8fa;
+  --wedding-ink: #34475d;
+  --wedding-muted: #647182;
+  --wedding-rule: #dce1e8;
+  --wedding-photo-mat: #e5e9ef;
+}
+
+/* Apply the surround only while the invitation is mounted. */
+html:has(.wedding-preview),
+body:has(.wedding-preview) {
+  background: #e9edf2;
+  color: #34475d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wedding-preview > [data-reveal] {
+    transition: opacity 900ms ease, transform 900ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .wedding-preview > [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  .wedding-preview > [data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+  }
 }

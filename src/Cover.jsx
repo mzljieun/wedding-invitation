@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import coverPhoto from './assets/cover-retro.jpg';
+import coverPhoto from './assets/cover-pearl.jpg';
+import gardenPhoto from './assets/cover-garden.jpg';
 import './cover.css';
 
-export default function Cover() {
+export default function Cover({ variant = 'pearl' }) {
+  const isGarden = variant === 'garden';
   const [showHint, setShowHint] = useState(true);
 
   useEffect(() => {
@@ -18,14 +20,26 @@ export default function Cover() {
   }, []);
 
   return (
-    <header className="wedding-cover">
-      <div className="wedding-cover__poster">
-        <img src={coverPhoto} width="1200" height="1800" fetchPriority="high"
-          alt="금색 0306 풍선과 함께 웃고 있는 승훈과 지은" />
-        <div className="wedding-cover__masthead">
-          <p className="wedding-cover__label">저희 결혼해요!</p>
-          <h1>이승훈 <span>&amp;</span> 이지은</h1>
-        </div>
+    <header className={`wedding-cover${isGarden ? ' wedding-cover--garden' : ''}`}>
+      {!isGarden && <div className="wedding-cover__masthead">
+        <p className="wedding-cover__label">2027. 03. 06.</p>
+        <h1>이승훈 <span>·</span> 이지은</h1>
+      </div>}
+      <div className={`wedding-cover__poster${isGarden ? ' wedding-cover__poster--garden' : ''}`}>
+        <img src={isGarden ? gardenPhoto : coverPhoto} width="1200" height="1800" fetchPriority="high"
+          alt={isGarden ? '초록 잎과 벽돌 담장 사이에서 함께 웃는 승훈과 지은' : '부케를 들고 나란히 웃는 승훈과 흰 드레스를 입은 지은'} />
+        {isGarden && (
+          <div className="wedding-cover__editorial">
+            <time className="wedding-cover__eyebrow" dateTime="2027-03-06"
+              aria-label="2027년 3월 6일">
+              2027. 03. 06. SAT
+            </time>
+            <p className="wedding-cover__editorial-title">Our Wedding Day</p>
+            <div className="wedding-cover__editorial-signature">
+              <h1>이승훈 <span>&amp;</span> 이지은</h1>
+            </div>
+          </div>
+        )}
         {showHint && (
           <a className="wedding-cover__scroll" href="#invitation-title"
             aria-label="아래로 내려 초대 문구 보기">

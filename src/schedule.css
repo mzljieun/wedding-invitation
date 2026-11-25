@@ -92,9 +92,9 @@
   min-height: 44px;
   padding: 0 20px;
   place-items: center;
-  border: 1px solid #ccd2c2;
+  border: 1px solid #d6dee8;
   border-radius: 12px;
-  background: #fffefa;
+  background: #fff;
   color: var(--wedding-ink);
   font-size: 14px;
   text-decoration: none;

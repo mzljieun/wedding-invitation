@@ -90,7 +90,7 @@
 .wedding-gallery__counter strong { color: var(--wedding-ink); }
 
 .wedding-gallery__slider .wedding-gallery__arrow {
-  background: #fffaf0;
+  background: #fff;
   color: var(--wedding-ink);
   box-shadow: 0 2px 8px rgb(35 36 30 / .12);
 }

@@ -2,16 +2,16 @@
   max-width: 520px;
   margin: 0 auto;
   padding: 64px 24px 72px;
-  border-top: 1px solid #dfdfd2;
-  background: #f5f3eb;
-  color: #37382f;
+  border-top: 1px solid #dce1e8;
+  background: #f7f8fa;
+  color: #34475d;
   text-align: center;
   word-break: keep-all;
 }
 
 .wedding-gifts__label {
   margin: 0 0 18px;
-  color: #5e6550;
+  color: #647182;
   font: 11px Georgia, serif;
   letter-spacing: .25em;
 }
@@ -19,7 +19,7 @@
 .wedding-gifts h2 { margin: 0 0 20px; font-size: clamp(21px, 5.5vw, 27px); font-weight: 400; }
 .wedding-gifts__message { margin: 0 0 28px; font-size: 15px; line-height: 1.9; }
 .wedding-gifts__groups { display: grid; gap: 10px; text-align: left; }
-.wedding-gifts details { border: 1px solid #d9dccf; border-radius: 10px; background: #fffefa; }
+.wedding-gifts details { border: 1px solid #dce1e8; border-radius: 10px; background: #fff; }
 
 .wedding-gifts summary {
   display: flex;
@@ -27,7 +27,7 @@
   justify-content: space-between;
   min-height: 48px;
   padding: 8px 15px;
-  color: #49583e;
+  color: #34475d;
   font-size: 14px;
   cursor: pointer;
   list-style: none;
@@ -43,8 +43,8 @@
   transform: rotate(45deg);
 }
 .wedding-gifts details[open] summary span { transform: rotate(225deg); }
-.wedding-gifts :focus-visible { outline: 2px solid #5e6550; outline-offset: 2px; }
-.wedding-gifts__pending { margin: 0; padding: 13px 15px; border-top: 1px solid #e8e9e0; color: #5e6550; font-size: 13px; }
+.wedding-gifts :focus-visible { outline: 2px solid #647182; outline-offset: 2px; }
+.wedding-gifts__pending { margin: 0; padding: 13px 15px; border-top: 1px solid #e4e8ee; color: #647182; font-size: 13px; }
 .wedding-gifts__accounts { margin: 0; padding: 0; list-style: none; }
 .wedding-gifts__accounts li {
   display: grid;
@@ -52,7 +52,7 @@
   align-items: center;
   gap: 6px;
   padding: 12px 15px;
-  border-top: 1px solid #e8e9e0;
+  border-top: 1px solid #e4e8ee;
   font-size: 13px;
 }
 .wedding-gifts__accounts p { margin: 4px 0 0; overflow-wrap: anywhere; }
@@ -70,12 +70,12 @@
   min-height: 44px;
   border: 0;
   border-radius: 50%;
-  background: #eeefe7;
-  color: #49583e;
+  background: #e9eef4;
+  color: #34475d;
   cursor: pointer;
 }
 @media (hover: hover) {
-  .wedding-gifts__copy button:hover { background: #e1e6d9; }
+  .wedding-gifts__copy button:hover { background: #dfe6ef; }
 }
 .wedding-gifts__status {
   position: absolute;
@@ -84,7 +84,7 @@
   bottom: calc(100% + 7px);
   padding: 5px 9px;
   border-radius: 6px;
-  background: #49583e;
+  background: #34475d;
   color: #fff;
   font-size: 11px;
   white-space: nowrap;
@@ -97,5 +97,5 @@
   right: 17px;
   content: '';
   border: 5px solid transparent;
-  border-top-color: #49583e;
+  border-top-color: #34475d;
 }

@@ -1,15 +1,15 @@
 .wedding-cover {
   max-width: 520px;
   margin: 0 auto;
-  background: #fbf5e9;
-  color: #29443a;
+  background: #f7f8fa;
+  color: #34475d;
   text-align: center;
 }
 
 .wedding-cover__poster {
   position: relative;
   isolation: isolate;
-  background: #634936;
+  background: #50555a;
 }
 
 .wedding-cover__poster img {
@@ -18,29 +18,18 @@
   height: auto;
 }
 
-.wedding-cover__poster::after {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 22%;
-  background: linear-gradient(rgb(40 25 12 / .42), rgb(40 25 12 / 0));
-  content: '';
-  pointer-events: none;
-}
-
 .wedding-cover__masthead {
-  position: absolute;
-  z-index: 1;
-  top: 6%;
-  inset-inline: 12px;
-  color: #fff0d5;
-  text-shadow: 0 1px 4px rgb(30 20 12 / .48);
+  padding: 36px 20px 29px;
+  color: var(--wedding-ink);
+  background: var(--wedding-paper);
 }
 
 .wedding-cover__label {
   margin: 0 0 9px;
-  font-size: clamp(13px, 3.5vw, 16px);
+  font: 12px/1.4 Georgia, serif;
   font-weight: 600;
-  letter-spacing: .045em;
+  letter-spacing: .18em;
+  color: var(--wedding-muted);
 }
 
 .wedding-cover h1 {
@@ -63,7 +52,7 @@
   min-height: 44px;
   place-items: center;
   align-content: center;
-  color: #fff0d5;
+  color: #fff;
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
@@ -71,7 +60,7 @@
   filter: drop-shadow(0 1px 2px #1a201c);
 }
 
-.wedding-cover__scroll:focus-visible { outline: 2px solid #fff0d5; outline-offset: 3px; }
+.wedding-cover__scroll:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .wedding-cover__scroll svg { animation: cover-scroll-nudge 1.35s ease-in-out 2; }
@@ -83,12 +72,13 @@
 
 .wedding-cover h1 span {
   margin: 0 .12em;
-  font: italic .8em Georgia, serif;
+  font: .65em Georgia, serif;
+  color: var(--wedding-muted);
 }
 
 .wedding-cover__details {
   padding: 27px 18px 31px;
-  border-bottom: 1px solid #e4ddcf;
+  border-bottom: 1px solid #dce1e8;
 }
 
 .wedding-cover__date {
@@ -100,6 +90,88 @@
 
 .wedding-cover__venue {
   margin: 0;
-  color: #4f6356;
+  color: #647182;
   font-size: 14px;
+}
+
+/* Keep the couple's full length while cropping the fence tips above. */
+.wedding-cover__poster--garden {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+
+.wedding-cover__poster--garden img {
+  height: 100%;
+  object-fit: cover;
+  object-position: center 82%;
+}
+
+/* Garden poster: typography stays within the foliage above the faces. */
+.wedding-cover__poster--garden::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(18 29 20 / 58%), rgb(18 29 20 / 20%) 20%, transparent 36%);
+}
+
+.wedding-cover__editorial {
+  position: absolute;
+  z-index: 1;
+  top: clamp(16px, 5vw, 27px);
+  left: 20px;
+  right: 20px;
+  color: #fff9ed;
+  text-shadow: 0 1px 8px rgb(18 29 20 / 18%);
+}
+
+.wedding-cover__eyebrow {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .22em;
+}
+
+.wedding-cover__editorial-title {
+  margin: 0;
+  font-family: Baskerville, 'Times New Roman', Georgia, serif;
+  font-size: clamp(30px, 8.7vw, 45px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.wedding-cover__editorial-signature {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 4vw, 25px);
+  margin-top: 12px;
+}
+
+.wedding-cover__editorial h1 {
+  color: inherit;
+  font-size: clamp(13px, 3.6vw, 17px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: .06em;
+}
+
+.wedding-cover__editorial h1 span {
+  margin: 0 .36em;
+  color: inherit;
+  font-size: .95em;
+  font-style: italic;
+}
+
+.wedding-cover--garden .wedding-cover__scroll {
+  position: absolute;
+  bottom: 13px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .06em;
 }

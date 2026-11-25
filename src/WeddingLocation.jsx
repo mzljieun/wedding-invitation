@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import venueMap from './assets/venue-map.png';
-import venueOverview from './assets/venue-overview.svg';
 import VenueNaverMap from './VenueNaverMap.jsx';
 import './location.css';
 
@@ -38,9 +37,9 @@ export default function WeddingLocation() {
       </div>
       <VenueNaverMap>
         <a className="wedding-location__overview" href={naverMap} target="_blank" rel="noopener noreferrer"
-          aria-label="더화이트베일 위치 지도, 네이버지도에서 열기">
-          <img src={venueOverview} alt="" width="540" height="230" loading="lazy" />
-          <span>위치 안내도 · 네이버지도에서 열기 ↗</span>
+          aria-label="더화이트베일 공식 약도, 네이버지도에서 열기">
+          <img src={venueMap} alt={mapAlt} width="1020" height="822" loading="lazy" />
+          <span>예식장 제공 공식 약도 · 네이버지도 열기 ↗</span>
         </a>
       </VenueNaverMap>
       <button className="wedding-location__map" type="button" onClick={() => mapDialog.current.showModal()} aria-haspopup="dialog">

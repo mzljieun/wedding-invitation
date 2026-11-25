@@ -31,10 +31,10 @@
   height: 52px;
   place-items: center;
   border-radius: 50%;
-  background: #e9ece3;
+  background: #e9eef4;
   color: var(--wedding-ink);
 }
-.wedding-footer__icon--sms { background: #dce9d9; }
+.wedding-footer__icon--sms { background: #dfe9f0; }
 
 .wedding-footer__dialog {
   width: min(calc(100% - 24px), 380px);
@@ -42,7 +42,7 @@
   padding: 0 16px;
   border: 1px solid var(--wedding-rule);
   border-radius: 16px;
-  background: #fffefa;
+  background: #fff;
   color: var(--wedding-ink);
 }
 .wedding-footer__dialog::backdrop { background: rgb(27 30 24 / .45); }

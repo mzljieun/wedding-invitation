@@ -2,30 +2,31 @@
   max-width: 520px;
   margin: 0 auto;
   padding: 64px 24px 72px;
-  color: #37382f;
+  color: #34475d;
+  background: var(--wedding-paper);
   text-align: center;
   word-break: keep-all;
 }
 
-.wedding-location__label { margin: 0 0 18px; color: #5e6550; font: 11px Georgia, serif; letter-spacing: .25em; }
+.wedding-location__label { margin: 0 0 18px; color: #647182; font: 11px Georgia, serif; letter-spacing: .25em; }
 .wedding-location h2 { margin: 0 0 28px; font-size: clamp(21px, 5.5vw, 27px); font-weight: 400; }
 .wedding-location h3 { margin: 0; font-size: 16px; }
 .wedding-location__venue h3 { font-size: clamp(16px, 4.5vw, 20px); font-weight: 500; }
 .wedding-location p:not(.wedding-location__label) { font-size: 14px; line-height: 1.7; }
 .wedding-location__venue p { margin: 12px 0 8px; }
-.wedding-location__telephone { display: block; margin: 12px 0; color: #5e6550; font-size: 14px; }
+.wedding-location__telephone { display: block; margin: 12px 0; color: #647182; font-size: 14px; }
 .wedding-location__overview {
   position: relative;
   display: block;
   margin: 26px -24px 0;
-  background: #eaece2;
-  color: #354631;
+  background: #fff;
+  color: #34475d;
 }
 .wedding-location__overview img { display: block; width: 100%; height: auto; }
 .wedding-location__overview > span {
   display: block;
   padding: 7px 10px;
-  background: #e3e8da;
+  background: #eef1f5;
   font-size: 11px;
   text-align: right;
 }
@@ -47,7 +48,7 @@
 .wedding-location__bus-list li { display: grid; grid-template-columns: 65px minmax(0, 1fr); gap: 4px 8px; align-items: baseline; }
 .wedding-location__bus-list .wedding-location__badge { grid-column: 1; justify-self: start; }
 .wedding-location__directions .wedding-location__bus-list p { grid-column: 2; margin: 0; }
-.wedding-location__bus-list p span { color: #5e6550; font-size: 12px; }
+.wedding-location__bus-list p span { color: #647182; font-size: 12px; }
 
 .wedding-location button,
 .wedding-location__links a {
@@ -55,7 +56,7 @@
   place-items: center;
   min-height: 44px;
   padding: 6px 12px;
-  border: 1px solid #b8bdad;
+  border: 1px solid #d6dee8;
   border-radius: 4px;
   background: transparent;
   color: inherit;
@@ -64,7 +65,7 @@
   text-decoration: none;
 }
 .wedding-location button { cursor: pointer; }
-.wedding-location :focus-visible { outline: 2px solid #5e6550; outline-offset: 3px; }
+.wedding-location :focus-visible { outline: 2px solid #647182; outline-offset: 3px; }
 
 .wedding-location button.wedding-location__map {
   display: flex;
@@ -74,10 +75,10 @@
   width: 100%;
   min-height: 49px;
   margin: 24px 0 0;
-  border-color: #c4ceb9;
+  border-color: #d6dee8;
   border-radius: 10px;
-  background: #fffefa;
-  color: #495c3d;
+  background: #fff;
+  color: #34475d;
 }
 
 .wedding-location svg {
@@ -93,9 +94,9 @@
 .wedding-location__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .wedding-location__links a { display: flex; justify-content: center; gap: .35em; }
 .wedding-location__directions { margin-top: 28px; text-align: left; }
-.wedding-location__directions > div { padding: 16px 0; border-top: 1px solid #dfdfd2; }
+.wedding-location__directions > div { padding: 16px 0; border-top: 1px solid #dce1e8; }
 .wedding-location__directions p { margin: 7px 0; }
-.wedding-location__status { min-height: 24px; margin: 0; color: #405838; }
+.wedding-location__status { min-height: 24px; margin: 0; color: #34475d; }
 
 html:has(.wedding-location__dialog[open]) { overflow: hidden; }
 
@@ -145,7 +146,7 @@ html:has(.wedding-location__dialog[open]) { overflow: hidden; }
   position: relative;
   min-height: 205px;
   margin: 26px -24px 0;
-  background: #eaece2;
+  background: #fff;
 }
 .wedding-location__map-stage .wedding-location__overview { margin: 0; }
 .wedding-location__live-map { position: absolute; inset: 0; visibility: hidden; }
@@ -161,14 +162,14 @@ html:has(.wedding-location__dialog[open]) { overflow: hidden; }
   gap: 5px;
   min-height: 46px;
   padding: 5px;
-  border: 1px solid #d8dbd0;
+  border: 1px solid #dce1e8;
   border-radius: 8px;
-  background: #fffefa;
-  color: #37382f;
+  background: #fff;
+  color: #34475d;
   font-size: 12px;
   text-align: center;
 }
-.wedding-location__unavailable { color: #63665c; background: #f4f3ed; }
+.wedding-location__unavailable { color: #647182; background: #f1f3f6; }
 .wedding-location__unavailable small { display: block; font-size: 9px; margin-top: 2px; }
 .wedding-location__app-mark {
   display: grid;
