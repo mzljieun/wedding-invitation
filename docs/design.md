@@ -78,3 +78,23 @@
 - **작업 순서:** 관련 설계 동기화·문서 검증 → 설계 커밋 → 로컬 Workers와 health API 구현. 사용자 요청에 따라 진행합니다.
 - **완료 기준:** 관련 문서에 invitation/서버 cover API 의존이 없고, 서버 오류가 기본 안내·인트로 전환을 막지 않는 계약을 명시합니다.
 - **검증 결과:** 설계 문서 검증 결과와 후속 로컬 구현 결과를 작업 기록에 구분해 남깁니다.
+
+## 로컬 Workers 기본 환경·health API
+
+- **요구사항·범위:** 정적 안내·서버 범위 축소 설계를 c6a5324로 커밋한 뒤 server 폴더에 JavaScript·npm·Wrangler 기본 환경과 GET /api/v1/health만 구현했습니다.
+- **제외 범위:** D1·R2·실제 정보·지도 키·CORS·프런트 연결·원격 리소스·배포·후속 커밋.
+- **대안·결정 이유:** Node HTTP 서버 대신 공식 Wrangler의 workerd로 이후 실제 Workers 환경과 맞춥니다. Express·Hono·ORM 없이 시작하고, 도구는 server 개발 의존성으로 분리해 프런트 설치를 유지합니다.
+- **바꾼 파일:** server/package.json·lock·wrangler.jsonc·src/index.js·tests/health.test.js·.gitignore·README, 관련 설계·실행 문서. 프런트 파일은 변경하지 않았습니다.
+- **작업 순서:** 설계 커밋 → 도구 역할·범위 설명 → 기본 파일 → server 의존성 설치 → Node 테스트 → dry-run → 로컬 HTTP → 문서·제외 규칙 확인. 완료했습니다.
+- **완료 기준:** health가 외부 자원 없이 200 JSON, 다른 메서드가 405, 없는 경로가 404로 응답하고 로컬 실행이 확인되어야 합니다.
+- **검증 결과:** Node 테스트 3개, dry-run, 실제 workerd HTTP 상태·헤더·JSON 검사, 비밀·임시 파일 Git 제외 규칙 확인 통과. 문서 링크 26개·JSON 예시 3개·공백 검사도 통과했습니다. 원격 서비스와 데이터 API는 미검증이며 이번 구현은 미커밋·미배포입니다.
+
+## 로컬 D1·가짜 데이터 조회
+
+- **요구사항·범위:** 로컬 테이블·migration·가짜 데이터·contacts/accounts/photos API를 구현합니다. 정적 기본 안내와 표지는 유지하고 서버 공개 상태·항목별 공개를 검사합니다.
+- **제외 범위:** 원격 DB·R2·실제 정보·프런트 연결·커밋·배포, 미디어 파일 응답·관리자 API.
+- **대안·결정 이유:** ORM·추가 테스트 패키지 없이 D1 매개변수 쿼리와 Node 내장 SQLite로 시작했습니다. Node 24 이상을 프로젝트 기준으로 두며 현재 26에서 검증합니다. 상태·버전과 행은 한 D1 batch 트랜잭션에서 읽어 일관성을 유지합니다.
+- **바꾼 파일:** server/migrations·fixtures·src/repositories·src/routes·http/cors 모듈·tests·Wrangler binding·실행 스크립트와 관련 문서. 프런트 파일은 수정하지 않았습니다.
+- **작업 순서:** 현재 계약 확인 → SQL·fixture → 조회·CORS → SQLite 테스트 → Wrangler 로컬 적용·실행 검증 → draft 복구 → 문서화. 완료했습니다.
+- **완료 기준:** 공개 전/종료 데이터 차단, 공개 항목·허용 필드만 반환, 정렬·빈 목록·문자열 보존, DB 오류 503, 조회 전용, 로컬 D1에서 실제 동작.
+- **검증 결과:** 테스트 12개·dry-run·실제 로컬 D1 HTTP의 draft/published/closed와 CORS 확인 통과. 최종 로컬 상태는 draft입니다. 사진 파일·원격 서비스·프런트 연결·실제 과금은 미검증이며 이번 작업은 미커밋·미배포입니다.

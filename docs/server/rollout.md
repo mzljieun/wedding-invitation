@@ -5,8 +5,8 @@
 | 단계 | 작업 | 완료 기준 | 상태 |
 | --- | --- | --- | --- |
 | 0 | 저장 위치·API·관리자 수정·키·비용 설계 | 요구사항·대안·공개 한계·계약·운영·검증 구분 | 문서 완료 |
-| 1 | 로컬 Workers 기본 설정 | npm 기반 별도 server 폴더, Wrangler 역할 설명·설치, 가짜 환경, health 응답, 명시적 배포 분리 | 예정 |
-| 2 | 로컬 D1 모델·조회 API | migrations, 가짜 seed, status·is_public 필터, 조회 전용, 오류 계약 | 예정 |
+| 1 | 로컬 Workers 기본 설정 | npm 기반 server 폴더, Wrangler 설치·로컬 실행, health 응답, 원격 배포 분리 | 완료 |
+| 2 | 로컬 D1 모델·조회 API | migrations, 가짜 seed, status·is_public 필터, 조회 전용, 오류 계약 | 완료 |
 | 3 | 로컬 R2·미디어 API | 가짜 사진, 공개 metadata 대조, variant·경로 제한, 캐시·오류·메서드 검증 | 예정 |
 | 4 | React 데이터 연결 | API 어댑터, 기존 UI·모달·복사·전환 유지, 부분 실패·타임아웃·재시도 | 예정 |
 | 5 | Cloudflare 리소스 준비 | 사용자 계정·구독 절차, Free/Standard·환경 분리·bindings·Secrets·사용량 확인 | 예정 |
@@ -16,14 +16,14 @@
 
 staging 검증에는 가짜 정보만 사용합니다. 실제 데이터의 공개 검증은 8단계의 공개 승인과 연계하며, 카드·약관·인증 입력은 사용자가 처리합니다. 원격 리소스 생성과 배포를 로컬 단계에 섞지 않습니다.
 
-## 예상 파일 구조 — 아직 생성하지 않음
+## 파일 구조 — 기본 파일만 생성, 나머지는 후속 계획
 
 ```text
 server/
   package.json                 # npm, 서버 실행·검증·명시적 배포 명령
   wrangler.jsonc               # 개발 설정·환경별 binding 이름, 비밀값 제외
   src/index.js                 # 조회 요청 진입
-  src/routes/                  # health, contacts, accounts, photos, media
+  src/routes/                  # 후속 계획: contacts, accounts, photos, media
   src/repositories/            # D1 매개변수 쿼리
   migrations/                  # 테이블·제약·인덱스
   fixtures/                    # 가짜 데이터·가짜 이미지
@@ -55,4 +55,23 @@ src/
 
 ## 아직 검증하지 않은 것
 
-Workers 설치·실행, SQL migration, 원격 DB·버킷·Secret, 서버 응답, 실제 무료 사용량·결제 차단, 실제 지도 키·앱 실행, 실제 사진·개인정보 공개는 모두 미진행입니다. 설계가 완료된 것과 구현이 완료된 것을 구분합니다.
+원격 DB·버킷·Secret, 미디어 파일 API·프런트 연결, 실제 무료 사용량·결제 차단, 실제 지도 키·앱 실행, 실제 사진·개인정보 공개는 미진행입니다. 설계가 완료된 것과 구현이 완료된 것을 구분합니다.
+
+## 1단계 검증 결과
+
+- Wrangler 4.168.0을 server에만 설치하고 package-lock.json으로 고정했습니다. Node 내장 테스트 3개가 통과했습니다.
+- Wrangler deploy --dry-run 번들 검증 통과. No bindings found와 dry-run 종료를 확인했으며 배포하지 않았습니다.
+- workerd 로컬 실행과 실제 HTTP 검증: GET health 200, POST health 405 및 Allow: GET, 없는 경로·미구현 photos 404. JSON·no-store·nosniff도 확인했습니다.
+- node_modules·.wrangler·.dev.vars·.env.local 제외 규칙을 확인했습니다. 프런트 코드·package.json·루트 lock은 변경하지 않았습니다.
+- 로컬 문서 링크 26개·JSON 예시 3개·git diff --check가 통과했습니다. 프런트 파일 변경이 없어 프런트 빌드·브라우저 검증은 반복하지 않습니다.
+- 다음 단계는 로컬 D1 모델과 가짜 데이터 조회 API입니다. 원격 리소스·실제 데이터·배포는 아직 진행하지 않습니다.
+
+## 2단계 검증 결과
+
+- 실제 migration과 seed SQL을 사용하는 Node SQLite 테스트 포함 총 12개 통과. 공개 상태, 필드·항목 필터, null·선행 0, 정렬·30장 상한·불완전 metadata 제외, 제약·seed 재실행, 쓰기 거부, DB 장애, CORS 검증.
+- Wrangler 로컬 migration 0001 적용과 가짜 seed 입력, DB binding을 포함한 dry-run 통과.
+- 실제 workerd + 로컬 D1 HTTP: draft 차단 → 잠시 published에서 세 경로 200·필터·형식 확인 → closed 차단 → draft 복구. health 200 유지. OPTIONS 204·비허용 origin 403·POST 405도 확인.
+- 미디어 경로는 아직 404이며 R2 파일을 업로드하지 않음. 프런트 파일·원격 자원·실제 개인정보는 변경하지 않음.
+- CPU·실제 무료 사용량·실기기 앱 전환은 미검증. 다음은 로컬 R2·미디어 파일 API 단계.
+
+2단계 최종 문서 검사: 관련 로컬 링크·JSON 예시·git diff --check 통과. server package와 lock의 Node engines 조건 일치 확인. 프런트 코드 변경이 없어 프런트 빌드·브라우저 검증은 반복하지 않았습니다.

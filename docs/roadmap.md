@@ -67,3 +67,11 @@
 ## 정적 안내 독립과 서버 기본 단계
 
 사용자 결정에 따라 가든 표지·이름·일시·장소·초대 문구·양가 소개는 정적으로 유지합니다. invitation API와 서버 표지 metadata를 설계에서 제거하고 연락처·계좌·갤러리(/photos)만 분리합니다. publication_settings는 서버 데이터 공개만 제어합니다. 설계를 검증·커밋한 후 로컬 Workers와 health API만 진행하며 원격 리소스·배포는 제외합니다.
+
+### 로컬 서버 1단계 완료
+
+설계는 c6a5324로 커밋했습니다. server 폴더에 Wrangler 4.168.0과 health를 구현하고 Node 테스트 3개, dry-run, 실제 workerd 로컬 HTTP 검증을 통과했습니다. GET /api/v1/health 200, POST 405, 없는 경로·미구현 photos 404 및 no-store·nosniff를 확인했습니다. Git 제외 규칙도 확인했습니다. 프런트 의존성·코드는 유지하고 원격 로그인·DB·R2·배포는 하지 않았습니다. 이번 서버 구현은 미커밋으로 남기며 다음은 로컬 D1 모델·가짜 데이터 API입니다.
+
+### 로컬 서버 2단계 완료
+
+D1의 공개 설정·연락처·계좌·사진 metadata 테이블과 가짜 seed를 구현했습니다. contacts·accounts·photos 조회는 같은 batch에서 공개 상태와 version을 확인하고 허용 항목·필드만 반환합니다. CORS와 오류·쓰기 차단을 추가했습니다. SQLite 기반 포함 테스트 12개, dry-run, 실제 로컬 D1 HTTP 검증이 통과했습니다. 잠시 가짜 데이터만 published로 검증하고 현재 draft로 복구했습니다. 프런트·원격 자원·실제 정보·R2 파일은 변경하지 않았고 커밋·배포도 하지 않았습니다. 다음 단계는 로컬 R2·미디어 API입니다.

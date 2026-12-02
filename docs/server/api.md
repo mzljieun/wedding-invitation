@@ -1,6 +1,6 @@
 # 조회 API 계약
 
-상태: 설계. 도메인은 Workers 생성 시 결정하며 아래 경로는 예정입니다.
+상태: health·contacts·accounts·photos를 로컬 구현했습니다. 미디어 파일은 미구현이며 도메인은 원격 리소스 생성 시 결정합니다.
 
 ## 경로
 
@@ -12,6 +12,8 @@
 | GET /api/v1/photos | 공개된 사진 목록·순서, 초기 약 20장 | 페이지 표시 후 비동기로 1회 |
 | GET 또는 HEAD /api/v1/media/:photoId/:revision/:variant | 공개 사진의 허용된 크기만 전달 | 썸네일 진입·확대 클릭 |
 | OPTIONS /api/v1/* | 필요한 CORS 사전 요청 | 브라우저 |
+
+health는 GET만 허용하고 그 외는 405·Allow: GET입니다. 데이터 세 경로는 GET/OPTIONS를 지원하며 나머지는 405·Allow: GET, OPTIONS입니다. /media와 미구현 경로는 404 ROUTE_NOT_FOUND입니다.
 
 건강 확인을 제외한 모든 데이터·미디어 요청은 publication_settings.status=published를 확인합니다. draft·closed이면 데이터 없이 404 INVITATION_UNAVAILABLE로 응답합니다. GET/HEAD/OPTIONS 외 요청은 405이며 public POST·PUT·PATCH·DELETE나 관리자 우회 경로를 만들지 않습니다. 조회 권한은 하객 인증을 의미하지 않습니다.
 
@@ -68,7 +70,9 @@ JSON 성공 응답은 version과 data를 포함합니다. id와 role·side는 �
 | --- | --- | --- |
 | 404 | INVITATION_UNAVAILABLE | 서버 정보 공개 전·종료 상태. 해당 영역에 준비 안내 |
 | 404 | MEDIA_NOT_FOUND | 비공개·없는 사진·이전 revision·허용하지 않은 variant |
+| 404 | ROUTE_NOT_FOUND | 없는 경로 또는 아직 구현하지 않은 경로 |
 | 405 | METHOD_NOT_ALLOWED | 쓰기 메서드 거부, Allow 헤더 포함 |
+| 403 | ORIGIN_NOT_ALLOWED | 명시한 브라우저 origin이 허용 목록에 없거나 유효하지 않은 preflight |
 | 429 | TOO_MANY_REQUESTS | 요청 제한을 구현한 경우, Retry-After 포함 |
 | 503 | SERVICE_UNAVAILABLE | DB·스토리지 장애, 내부 오류와 자격 증명 미노출 |
 
@@ -91,4 +95,12 @@ JSON은 Cache-Control: no-store로 시작합니다. 이미지도 Worker/CDN 공�
 - 사진 한 장의 실패가 다른 사진·전체 청첩장을 막지 않게 합니다. API 데이터는 세션 메모리에서만 유지하고 개인정보를 localStorage에 저장하지 않습니다.
 - 서로 다른 응답의 version이 다르더라도 각 영역을 독립적으로 표시합니다. 같은 version을 맞추기 위한 전역 재조회·자동 반복은 하지 않습니다. 사용자가 재시도하면 해당 영역만 갱신합니다.
 
-기본 준비 화면도 서버 요청 없이 유지합니다. API 구현 전에는 현재 가짜 데이터가 있는 정적 가든 화면이 계속 동작하며, 연결 구현 단계에서 연락처·계좌·갤러리만 전환합니다.
+기본 준비 화면도 서버 요청 없이 유지합니다. API는 아직 프런트에 연결하지 않았습니다. 현재 정적 가든 화면이 계속 동작하며 연결 구현 단계에서 연락처·계좌·갤러리만 전환합니다.
+
+## 로컬 D1 단계의 구현 세부사항
+
+데이터 응답은 publication_settings와 데이터 SELECT를 한 번의 D1 batch 트랜잭션에서 읽습니다. SQL에도 published·is_public 조건을 적용합니다. 공개 설정 행이 없으면 404, DB binding·테이블이 없거나 쿼리가 실패하면 내부 정보 없는 503입니다.
+
+연락처·계좌는 groom, bride 순으로 두 그룹을 항상 반환하며 비어 있으면 배열이 비어 있습니다. 각 그룹은 sort_order, id 순입니다. 사진은 sort_order, id 순이고 thumbnail·full metadata가 모두 있어야 목록에 포함합니다. object_key 등 내부 필드는 SQL 선택 단계부터 제외합니다. limit·is_public 등 요청 query로 서버 제한을 변경할 수 없습니다.
+
+CORS는 wrangler.jsonc의 ALLOWED_ORIGINS 정확 일치를 사용합니다. 허용 Origin에는 오류 응답에도 Access-Control-Allow-Origin과 Vary: Origin을 적용하고 Credentials는 사용하지 않습니다. 데이터 OPTIONS는 허용 Origin·요청 메서드 GET이면 204, 그 외 메서드는 405입니다. 요청 헤더는 Accept만 허용합니다. Origin 없는 직접 요청은 공개 상태 검사 뒤 조회할 수 있으며 인증을 의미하지 않습니다.

@@ -31,3 +31,18 @@ npm run dev
 - `src/assets`: 이미지·공식 약도·일정 파일
 
 [구조와 수정 위치](docs/architecture.md)를 참고하세요. 예식 정보는 `src/data/wedding.js`, 사진 목록은 `src/data/gallery.js`에서 관리합니다. 날짜를 바꿀 때는 표시 문구와 `src/assets/calendar/wedding.ics`도 함께 갱신합니다.
+
+## 로컬 API 서버
+
+표지·이름·일시·장소 등 기본 안내는 정적으로 유지합니다. 서버는 연락처·계좌·갤러리 분리를 위한 별도 폴더이며 현재 로컬 D1의 가짜 데이터 조회와 health를 구현했습니다.
+
+```sh
+npm --prefix server ci
+npm --prefix server run db:migrate
+npm --prefix server run db:seed
+npm --prefix server run dev
+```
+
+[로컬 health](http://127.0.0.1:8787/api/v1/health) · [서버 실행 안내](server/README.md) · [서버 설계](docs/server/README.md)
+
+프런트와 API는 별도 터미널에서 실행합니다. 로컬 API 설정은 Cloudflare 원격 리소스나 프런트 배포를 변경하지 않습니다.
