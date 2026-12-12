@@ -27,44 +27,23 @@
   color: var(--wedding-muted);
 }
 
-.wedding-gallery__slider {
-  position: relative;
-  margin: 26px -24px 0;
-}
-
 .wedding-gallery__track {
-  position: relative;
-  display: flex;
-  gap: 10px;
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 26px 0 0;
   padding: 0;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
   list-style: none;
-  user-select: none;
 }
-
-.wedding-gallery__track::-webkit-scrollbar { display: none; }
-.wedding-gallery__track.is-dragging { scroll-snap-type: none; }
-.wedding-gallery__track.is-dragging button { cursor: grabbing; }
-
-.wedding-gallery__track li {
-  flex: 0 0 70%;
-  scroll-snap-align: center;
-}
-
-.wedding-gallery__track li:first-child { margin-inline-start: 15%; }
-.wedding-gallery__track li:last-child { margin-inline-end: 15%; }
 
 .wedding-gallery__track button {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 9px;
+  border-radius: 4px;
   background: var(--wedding-photo-mat);
   cursor: zoom-in;
 }
@@ -78,26 +57,27 @@
 
 .wedding-gallery__track img.wedding-gallery__landscape {
   background: var(--wedding-photo-mat);
-  object-fit: contain;
+  object-fit: cover;
 }
 
-.wedding-gallery__counter {
-  margin: 17px 0 10px;
-  font-family: Georgia, serif;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .16em;
-}
-.wedding-gallery__counter strong { color: var(--wedding-ink); }
-
-.wedding-gallery__slider .wedding-gallery__arrow {
-  background: #fff;
+.wedding-gallery__more {
+  min-height: 44px;
+  margin: 20px 0 0;
+  padding: 9px 24px;
+  border: 1px solid var(--wedding-rule);
+  border-radius: 4px;
+  background: transparent;
   color: var(--wedding-ink);
-  box-shadow: 0 2px 8px rgb(35 36 30 / .12);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
-.wedding-gallery__slider .wedding-gallery__arrow:disabled {
-  opacity: .45;
-  cursor: default;
+.wedding-gallery__track .wedding-gallery__image-note {
+  padding: 2px;
+  gap: 2px;
+  font-size: 9px;
+  line-height: 1.3;
 }
 
 .wedding-gallery button:focus-visible {

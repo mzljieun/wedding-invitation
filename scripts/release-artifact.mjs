@@ -5,7 +5,7 @@ import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { invitationSharing as share } from '../config/sharing.js';
 
-export const reviewedSnapshot = '77859a87ff832bfaf1383b4d59286957b39dff8f';
+export const reviewedSnapshot = '21723d4605069b45f6c1d5d79fe4293412368c3a';
 export const productionApi = 'https://wedding-invitation-api-production.wedding-invitation-api.workers.dev';
 export const base = '/wedding-invitation/';
 

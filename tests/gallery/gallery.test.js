@@ -43,7 +43,7 @@ async function mount(t, Component, props = {}) {
 async function dispatch(element, type, init = {}) { await act(async () => element.dispatchEvent(new dom.window.Event(type, { bubbles: true, ...init }))); }
 const findButton = (container, label) => [...container.querySelectorAll('button')].find(button => button.getAttribute('aria-label') === label || button.textContent === label);
 
-test('loading list becomes slider; full image is absent until activation and modal navigation stays local', async t => {
+test('loading list becomes grid; full image is absent until activation and modal navigation stays local', async t => {
   const request = deferred(); let calls = 0;
   const api = { getPhotos: () => { calls++; return request.promise; } };
   const { container } = await mount(t, Gallery, { api });
@@ -66,18 +66,29 @@ test('loading list becomes slider; full image is absent until activation and mod
   assert.equal(calls, 1);
 });
 
-test('empty and single-photo lists do not assume a second slide', async t => {
+test('empty and single-photo lists work without a more button', async t => {
   const empty = await mount(t, Gallery, { api: success([]) });
   assert.match(empty.container.textContent, /곧 채워둘게요/);
-  assert.equal(empty.container.querySelector('.wedding-gallery__slider'), null);
+  assert.equal(empty.container.querySelector('.wedding-gallery__track'), null);
   const single = await mount(t, Gallery, { api: success([photo('one')]) });
-  assert.equal(findButton(single.container, '갤러리 왼쪽으로').disabled, true);
-  assert.equal(findButton(single.container, '갤러리 오른쪽으로').disabled, true);
-  await dispatch(single.container.querySelector('ul'), 'scroll');
-  assert.match(single.container.querySelector('.wedding-gallery__counter').textContent, /1 \/ 1/);
+  assert.equal(findButton(single.container, '사진 더보기'), undefined);
   const button = findButton(single.container, '예시 one 크게 보기');
   await dispatch(button.querySelector('img'), 'load'); await dispatch(button, 'click');
   assert.equal(findButton(single.container, '다음 사진').disabled, true);
+});
+
+test('gallery initially shows twelve photos and expands the remaining photos', async t => {
+  const photos = Array.from({ length: 26 }, (_, index) => photo(String(index + 1)));
+  const { container } = await mount(t, Gallery, { api: success(photos) });
+  assert.equal(container.querySelectorAll('.wedding-gallery__track li').length, 12);
+  const button = findButton(container, '예시 12 크게 보기');
+  await dispatch(button.querySelector('img'), 'load'); await dispatch(button, 'click');
+  await dispatch(findButton(container, '다음 사진'), 'click');
+  assert.ok(container.querySelector('img[src$="/13/v1/full"]'));
+  await dispatch(findButton(container, '확대 사진 닫기'), 'click');
+  await dispatch(findButton(container, '사진 더보기'), 'click');
+  assert.equal(container.querySelectorAll('.wedding-gallery__track li').length, 26);
+  assert.equal(findButton(container, '사진 더보기'), undefined);
 });
 
 test('unconfigured gallery leaves static wedding information readable and the public preparation page intact', async t => {
