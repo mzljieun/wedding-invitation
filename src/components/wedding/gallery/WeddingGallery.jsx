@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
-import { photos } from '../../../data/gallery.js';
+import useGalleryPhotos from '../../../hooks/useGalleryPhotos.js';
+import GalleryImage from './GalleryImage.jsx';
 import './gallery.css';
 
 
-export default function WeddingGallery() {
+export default function WeddingGallery({ api } = {}) {
+  const { status, photos, retry } = useGalleryPhotos(api);
   const dialog = useRef(null);
   const trigger = useRef(null);
   const track = useRef(null);
@@ -14,6 +16,7 @@ export default function WeddingGallery() {
   const [active, setActive] = useState(0);
 
   function movePhoto(offset) {
+    if (!photos.length) return;
     setSelected(index => (index + offset + photos.length) % photos.length);
   }
 
@@ -29,8 +32,8 @@ export default function WeddingGallery() {
   }
 
   function slideStep() {
-    const [firstCard, nextCard] = track.current.children;
-    return nextCard.offsetLeft - firstCard.offsetLeft;
+    const [firstCard, nextCard] = track.current?.children || [];
+    return nextCard ? nextCard.offsetLeft - firstCard.offsetLeft : 1;
   }
 
   function goToSlide(index) {
@@ -74,9 +77,17 @@ export default function WeddingGallery() {
     <section className="wedding-gallery" aria-labelledby="gallery-title">
       <p className="wedding-gallery__label" lang="en">GALLERY</p>
       <h2 id="gallery-title">함께한 순간들</h2>
+      {status !== 'ready' && <div className="wedding-gallery__status" role="status" aria-live="polite" aria-busy={status === 'loading'}>
+        <p>{status === 'loading' ? '함께한 순간들을 불러오고 있어요.'
+          : status === 'error' ? '사진 목록을 불러오지 못했어요.'
+          : status === 'empty' ? '함께한 순간들을 곧 채워둘게요.'
+          : '사진을 준비하고 있어요. 조금만 기다려 주세요.'}</p>
+        {status === 'error' && <button type="button" className="wedding-gallery__retry" onClick={retry}>다시 불러오기</button>}
+      </div>}
+      {status === 'ready' && <>
       <div className="wedding-gallery__slider">
         <ul className="wedding-gallery__track" ref={track}
-          onScroll={() => setActive(Math.round(track.current.scrollLeft / slideStep()))}
+          onScroll={() => setActive(Math.max(0, Math.min(photos.length - 1, Math.round(track.current.scrollLeft / slideStep()))))}
           onPointerDown={startDrag} onPointerMove={moveDrag}
           onPointerUp={finishDrag} onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}
           onClickCapture={event => {
@@ -84,13 +95,10 @@ export default function WeddingGallery() {
             suppressClick.current = false;
             event.stopPropagation();
           }}>
-          {photos.map(({ thumbnail, alt, landscape }, index) => (
-            <li key={thumbnail}>
-              <button type="button" onClick={event => openPhoto(index, event.currentTarget)}
-                aria-label={`${alt} 크게 보기`}>
-                <img className={landscape ? 'wedding-gallery__landscape' : undefined}
-                  src={thumbnail} alt="" loading="lazy" draggable={false} />
-              </button>
+          {photos.map(({ id, revision, thumbnail, alt, landscape }, index) => (
+            <li key={`${id}/${revision}`}>
+              <GalleryImage src={thumbnail} alt={alt} thumbnail landscape={landscape}
+                onOpen={button => openPhoto(index, button)} />
             </li>
           ))}
         </ul>
@@ -101,6 +109,7 @@ export default function WeddingGallery() {
       </div>
       <p className="wedding-gallery__counter"><strong>{active + 1}</strong> / {photos.length}</p>
       <p>옆으로 넘기고, 사진을 누르면 전체 구도를 볼 수 있어요.</p>
+      </>}
       <dialog className="wedding-gallery__dialog" ref={dialog} aria-label="웨딩 사진 크게 보기"
         onPointerDown={event => { pressedBackground.current = event.target === event.currentTarget; }}
         onClick={event => {
@@ -118,14 +127,16 @@ export default function WeddingGallery() {
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
         <div className="wedding-gallery__dialog-photo">
-          {selected !== null && <img src={photos[selected].full} alt={photos[selected].alt} />}
+          {selected !== null && photos[selected] && <GalleryImage
+            key={`${photos[selected].id}/${photos[selected].revision}`}
+            src={photos[selected].full} alt={photos[selected].alt} />}
         </div>
         <button className="wedding-gallery__arrow wedding-gallery__arrow--previous" type="button"
-          onClick={() => movePhoto(-1)} aria-label="이전 사진">
+          onClick={() => movePhoto(-1)} disabled={photos.length < 2} aria-label="이전 사진">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" /></svg>
         </button>
         <button className="wedding-gallery__arrow wedding-gallery__arrow--next" type="button"
-          onClick={() => movePhoto(1)} aria-label="다음 사진">
+          onClick={() => movePhoto(1)} disabled={photos.length < 2} aria-label="다음 사진">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6" /></svg>
         </button>
         <div className="wedding-gallery__position" aria-live="polite">

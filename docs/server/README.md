@@ -1,6 +1,6 @@
 # 청첩장 서버 설계
 
-상태: **설계 작성 완료 / 로컬 D1 조회 구현·검증 완료 / 원격 리소스·배포 전**. 기준일: 2026-11-25.
+상태: **설계 작성 완료 / 로컬 D1·R2 조회 구현·검증 완료 / 검증용 원격 D1 구조·비공개 R2 준비 / 가짜 데이터·JPEG 등록·원격 draft / 검증 Worker·원격 UI/이미지 통합 확인·최종 draft**. 기준일: 2026-12-02.
 
 ## 요구사항과 범위
 
@@ -12,12 +12,26 @@
 
 | 문서 | 내용 |
 | --- | --- |
+| [검수 인증 로컬 구현](private-review-implementation.md) | 서명 게이트·전용 빌드·테스트/기본 거부·개발도구 감사 |
+| [휴대폰 비공개 검수 설계](private-mobile-review.md) | 별도 검수 Worker·Access·같은 origin·비용/설정·후속 단계 |
+| [로컬 실제 사진 검수](local-gallery-review.md) | 운영 비공개 유지·컴퓨터용 실제 갤러리·실행/제한/검증 |
+| [연락처·계좌 입력](contact-account-entry.md) | 운영 Console 입력·필드/순서·비공개·실제 값 미출력 검증 |
+| [운영 사진 등록](gallery-registration.md) | 실제 사진/metadata 등록 도구·다운로드 검증·비공개 유지 |
+| [운영 환경](production.md) | 별도 운영 D1/R2·초기 구조·비공개 상태·미배포 Worker 설정 |
+| [갤러리 사진 최적화](gallery-preparation.md) | 로컬 변환 도구·결과·metadata/해시 검사·검수 |
+| [실제 데이터 등록 준비](real-data.md) | 사용자 준비 항목·사진 선택·등록/공개 분리·후속 순서 |
 | [데이터 모델](data-model.md) | D1 테이블, R2 사진, 현재 데이터의 이동 위치 |
 | [API 계약](api.md) | 조회 경로, 응답, 오류, 프런트 연결 |
 | [운영·키·비용](operations.md) | 관리자 수정, 공개 상태, 키 구분, 무료 범위와 제한 |
+| [인증값과 프런트 배포](secrets.md) | 공개 설정·배포 토큰·서버 Secrets·빌드 검사 |
+| [Cloudflare 검증 환경](cloudflare-staging.md) | 별도 설정·원격 D1 생성·검증·남은 단계 |
 | [구현 순서와 검증](rollout.md) | 한 단계씩 진행할 순서, 완료 기준, 미검증 항목 |
 | [로컬 개발](local-development.md) | Wrangler 역할, 실행 명령, health 검증 |
 | [로컬 D1](local-d1.md) | migration·가짜 데이터·조회·공개 상태·검증 |
+| [로컬 R2](local-r2.md) | 가짜 JPEG·미디어 API·HEAD·ETag·로컬 검증 |
+| [프런트 API 공통 코드](frontend-client.md) | 서버 주소·응답 검사·시간 제한·취소·오류와 후속 연결 |
+| [갤러리 연결](gallery-client.md) | 목록·개별 이미지·상태·재시도·0/1장·검증 |
+| [연락처·계좌 연결](details-client.md) | 처음 열 때 조회·취소·재시도·전화/문자·복사·검증 |
 
 ## 대안과 결정 이유
 
@@ -57,7 +71,7 @@ GET /api/v1/invitation은 만들지 않습니다. 갤러리 목록은 GET /api/v
 
 ## 계획과 완료 상태
 
-설계는 c6a5324로 저장했고 로컬 Workers와 D1 가짜 데이터 조회의 구현·검증을 마쳤습니다. R2·프런트 연결·원격 자원은 아직 계획 상태입니다. 실제 검증 결과는 [로컬 개발](local-development.md)과 [단계별 완료 기준](rollout.md)에 구분해 기록합니다.
+설계는 c6a5324로 저장했고 로컬 Workers·D1·R2와 프런트 세 영역 연결의 구현·자동 검사를 마쳤습니다. 검증용 원격 D1에 테이블을 적용하고 기본 공개 상태를 draft로 확인했습니다. 비공개 R2와 D1에 가짜 데이터·JPEG를 등록했습니다. 원격은 draft를 유지하며 검증 Worker의 HTTPS·차단 검증을 완료했습니다. 로컬 React 페이지와 원격 JSON/이미지 통합 확인도 마쳤습니다. 실제 브라우저 시각·실기기·GitHub Pages 연결은 남아 있습니다. 실제 검증 결과는 [로컬 개발](local-development.md)과 [단계별 완료 기준](rollout.md)에 구분해 기록합니다.
 
 ## 근거
 
@@ -69,3 +83,8 @@ GET /api/v1/invitation은 만들지 않습니다. 갤러리 목록은 GET /api/v
 - [Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 - [R2 Workers binding](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/)
 - [D1 조회 방법](https://developers.cloudflare.com/d1/best-practices/query-d1/)
+
+
+## 최신 운영 상태 (2026-12-03, 6-5)
+
+운영 D1/R2·실제 사진26/파일52 등록 후 운영 Worker 첫 배포를 마쳤습니다. HTTPS health·데이터/이미지52개 비공개·CORS/쓰기 거부를 확인했습니다. 운영은 draft/version2·사진 공개0·연락처/계좌0이며 Pages는 아직 staging API입니다. [운영 기록](production.md)에 초기 준비/등록/배포를 구분했습니다. 다음은 연락처·계좌 관리 화면 입력 준비입니다.

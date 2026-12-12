@@ -4,10 +4,24 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test tests/api/*.test.js tests/gallery/*.test.js tests/details/*.test.js tests/config/*.test.js",
     "dev": "vite",
+    "review:photos": "node scripts/review-gallery.mjs",
+    "dev:gallery-review": "VITE_API_BASE_URL=http://127.0.0.1:8789 vite --host 127.0.0.1 --port 5174 --strictPort",
+    "dev:staging": "VITE_API_BASE_URL=https://wedding-invitation-api-staging.wedding-invitation-api.workers.dev vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build",
+    "build:invitation": "vite build --mode invitation --outDir dist-invitation",
+    "build:release": "node scripts/build-release.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "build:private-review": "node scripts/build-private-review.mjs",
     "preview": "vite preview",
-    "deploy": "gh-pages -d dist"
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist",
+    "build:staging": "VITE_API_BASE_URL=https://wedding-invitation-api-staging.wedding-invitation-api.workers.dev vite build --outDir dist-staging",
+    "preview:staging": "vite preview --outDir dist-staging --host 127.0.0.1 --port 4173 --strictPort",
+    "build:pages-staging": "node scripts/build-pages-staging.mjs",
+    "build:pages-production": "node scripts/build-pages-staging.mjs production",
+    "preview:pages-staging": "vite preview --outDir dist-pages-staging --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -16,6 +30,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.0",
     "gh-pages": "^6.3.0",
+    "jsdom": "^31.0.1",
     "vite": "^8.0.0"
   }
 }

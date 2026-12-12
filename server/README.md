@@ -1,6 +1,6 @@
-# 청첩장 API — 로컬 D1 단계
+# 청첩장 API — 로컬·원격 검증 환경
 
-health와 로컬 D1 기반 contacts·accounts·photos 조회를 구현했습니다. R2 파일·실제 정보·프런트 연결·원격 환경은 아직 없습니다. 프런트는 기존 정적 데이터로 계속 동작합니다.
+health와 로컬 D1 기반 contacts·accounts·photos 조회를 구현했습니다. 로컬 R2의 가짜 JPEG 조회까지 구현했으며 실제 정보는 없으며 가짜 데이터만 사용하는 원격 검증 Worker를 배포했습니다. 원격 데이터는 draft로 차단합니다. 프런트 갤러리·연락처·계좌를 API에 연결했으며 연락처·계좌는 처음 열 때 조회합니다.
 
 ## 도구와 설치 범위
 
@@ -12,6 +12,7 @@ Wrangler는 Cloudflare 공식 Workers 개발 도구입니다. 별도 Express 서
 npm --prefix server ci
 npm --prefix server run db:migrate
 npm --prefix server run db:seed
+npm --prefix server run media:seed
 npm --prefix server run dev
 ```
 
@@ -40,12 +41,12 @@ test는 Node 내장 테스트와 메모리 SQLite로 실제 migration·조회 SQ
 
 ## 외부 서비스와 파일
 
-- 로컬 dev는 --local과 loopback 주소를 명시합니다. DB binding은 remote:false인 로컬 D1만 사용합니다. 원격 DB id·R2 binding·계정 식별자는 없습니다.
+- 로컬 dev는 --local과 loopback 주소를 명시합니다. DB binding은 remote:false인 로컬 D1만 사용합니다. MEDIA binding도 remote:false인 로컬 R2입니다. 원격 DB id·계정 식별자는 없습니다.
 - 배포 npm script는 없습니다. workers_dev와 preview_urls도 false로 두었습니다. 이것이 모든 종류의 수동 배포를 막는 권한 장치는 아닙니다.
 - .wrangler의 임시 파일과 .dev.vars·.env 비밀 파일은 Git에서 제외합니다. 현재 비밀값은 필요하지 않습니다.
 - 프런트 개발 서버는 별도 터미널에서 기존 npm run dev로 실행합니다.
 
-조회 API의 상세 사용법은 [로컬 D1 안내](../docs/server/local-d1.md)를 참고합니다. 다음 단계는 [서버 구현 순서](../docs/server/rollout.md)의 로컬 R2·미디어 API입니다. 원격 자원이나 실제 데이터는 그 단계에도 추가하지 않습니다.
+조회 API의 상세 사용법은 [로컬 D1 안내](../docs/server/local-d1.md)를 참고합니다. 이미지 등록·조회는 [로컬 R2 안내](../docs/server/local-r2.md)를 참고합니다. 다음 단계는 [서버 구현 순서](../docs/server/rollout.md)의 React API 연결입니다. 원격 자원이나 실제 데이터는 그 단계에도 추가하지 않습니다.
 
 ## 현재 데이터 API
 
@@ -53,4 +54,16 @@ test는 Node 내장 테스트와 메모리 SQLite로 실제 migration·조회 SQ
 - GET /api/v1/accounts: 공개 계좌. groups 안에 양측 accounts.
 - GET /api/v1/photos: 공개·완전한 파일 metadata가 있는 갤러리 목록. 최대 30장.
 
-기본 publication_settings.status는 draft이므로 정상적으로 404 INVITATION_UNAVAILABLE를 반환합니다. seed를 다시 실행해도 공개 상태는 바꾸지 않습니다. 파일 metadata는 가짜이며 반환된 /media 주소는 아직 404입니다. 실제 개인정보나 실제 사진을 넣지 않았습니다.
+기본 publication_settings.status는 draft이므로 정상적으로 404 INVITATION_UNAVAILABLE를 반환합니다. seed를 다시 실행해도 공개 상태는 바꾸지 않습니다. media:seed 후 published 상태에서 반환된 /media 주소는 가짜 JPEG로 연결됩니다. 이미지 경로는 GET/HEAD/OPTIONS를 지원합니다. 실제 개인정보나 실제 사진을 넣지 않았습니다.
+
+## Cloudflare 검증 환경
+
+검증용 D1과 별도 wrangler.staging.jsonc를 준비하고 원격 테이블 구조를 적용했습니다. 원격 기본 설정은 draft이며 가짜 연락처·계좌·사진 정보를 등록했습니다. 기존 npm 명령은 기본 로컬 설정을 유지합니다. 비공개 R2의 MEDIA에 도형 JPEG 4개를 등록·검증했습니다. 검증 Worker를 처음 배포해 HTTPS health·draft 차단을 확인했습니다. npm run dev:staging의 로컬 React 페이지로 원격 JSON·이미지·기존 동작을 확인했습니다. 현재 원격 데이터는 draft·버전 5로 복구했습니다. [검증 환경 준비](../docs/server/cloudflare-staging.md)에 명령·파일 책임·검증 결과를 기록했습니다.
+
+사용자 직접 확인을 위해 로컬 가짜 DB만 published·버전 5로 유지합니다. [연락처](http://127.0.0.1:8787/api/v1/contacts)·[계좌](http://127.0.0.1:8787/api/v1/accounts)·[사진](http://127.0.0.1:8787/api/v1/photos)을 GET으로 조회할 수 있습니다. 원격 draft와는 별도이며 [응답·로컬 복구 방법](../docs/server/local-d1.md)에 기록했습니다.
+
+
+운영 환경은 별도 wrangler.production.jsonc로 준비했습니다. 빈 D1 초기 구조·비공개 R2 생성과 dry-run만 완료했고 운영 Worker는 미배포입니다. 기본 명령의 로컬/검증 동작은 유지합니다. [운영 자원·검증 기록](../docs/server/production.md)을 참고하며 가짜 seed를 운영에서 실행하지 않습니다.
+
+
+6-5단계에서 운영 Worker를 처음 배포하고 HTTPS health·데이터/미디어 비공개·CORS 검사를 마쳤습니다. 현재 운영 DB는 draft/version2·사진26/파일52·개별공개0이며 Pages는 staging API입니다. 위 미배포 안내는 이전 단계 기록입니다. 최신 상태는 [운영 기록](../docs/server/production.md) 하단을 참고합니다.

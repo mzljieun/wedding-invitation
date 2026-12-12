@@ -14,23 +14,16 @@ export const wedding = {
   phoneLabel: '02-3474-5000',
   parkingAddress: '서울특별시 서초구 서초중앙로2길 10',
   naverMap: 'https://map.naver.com/p/entry/place/12023277?placePath=%2Fhome',
+  tmap: 'https://tmap.life/0ceab91c',
+  kakaoMap: 'https://map.kakao.com/link/to/11024925',
   publicUrl: 'https://mzljieun.github.io/wedding-invitation/',
 };
 
 export const families = [
   { side: '신랑측', relation: '아들', couple: couple.groom, parents: [
-    { role: '아버지', name: '', phone: '' }, { role: '어머니', name: '', phone: '' },
+    { role: '아버지', name: '이태경', phone: '' }, { role: '어머니', name: '정은정', phone: '' },
   ] },
   { side: '신부측', relation: '딸', couple: couple.bride, parents: [
-    { role: '아버지', name: '', phone: '' }, { role: '어머니', name: '', phone: '' },
+    { role: '아버지', name: '이희성', phone: '' },
   ] },
 ];
-
-// Real accounts should only be added with the account holder's consent.
-export const accountGroups = [
-  { label: '신랑측', accounts: [] },
-  { label: '신부측', accounts: [
-    { holder: `신부 ${couple.bride.name}`, bank: '국민은행', number: '123456-01-123456', example: true },
-  ] },
-];
-

@@ -61,9 +61,9 @@ html:has(.wedding-loading), body:has(.wedding-loading) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .wedding-loading { transition: opacity 500ms ease 100ms; }
+  .wedding-loading { transition: opacity 400ms ease; }
   .wedding-loading.is-leaving { opacity: 0; }
-  .wedding-loading__content { animation: wedding-loading-enter 600ms ease-out both; }
+  .wedding-loading__content { animation: wedding-loading-enter 450ms ease-out both; }
   .wedding-loading.is-leaving .wedding-loading__content {
     animation: none;
     opacity: 0;

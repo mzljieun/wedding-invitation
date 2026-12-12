@@ -26,7 +26,7 @@ test('health rejects unsupported methods and advertises the supported method', a
 });
 
 test('unknown and not-yet-implemented endpoints never return placeholder health data', async () => {
-  for (const path of ['/', '/api/v1/unknown', '/api/v1/invitation', '/api/v1/media/demo/v1/full']) {
+  for (const path of ['/', '/api/v1/unknown', '/api/v1/invitation', '/api/v1/media']) {
     const response = request(path);
     assert.equal(response.status, 404, path);
     assert.deepEqual(await response.json(), {

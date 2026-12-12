@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wedding-invitation-api-production",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-25",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://mzljieun.github.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding-invitation-production",
+      "database_id": "f5328720-7989-4d87-9e8d-8a3d4e0c74c2",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "wedding-invitation-production-photos"
+    }
+  ]
+}

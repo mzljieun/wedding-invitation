@@ -2,5 +2,5 @@
 .wedding-experience__page.is-revealed { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .wedding-experience__page { transition: opacity 450ms ease; }
+  .wedding-experience__page { transition: opacity 400ms ease; }
 }

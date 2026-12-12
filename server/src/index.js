@@ -1,6 +1,7 @@
 import { error, json } from './http.js';
 import { getData } from './routes/data.js';
 import { getCorsHeaders, preflight } from './cors.js';
+import { getMedia } from './routes/media.js';
 
 const dataRoutes = new Map([
   ['/api/v1/contacts', 'contacts'],
@@ -12,18 +13,22 @@ export default {
   fetch(request, env = {}) {
     const { pathname } = new URL(request.url);
     const resource = dataRoutes.get(pathname);
-    if (resource) {
+    const media = pathname.startsWith('/api/v1/media/');
+    if (resource || media) {
       const headers = getCorsHeaders(request, env);
-      if (request.method === 'OPTIONS') return preflight(request, headers);
-      if (request.method !== 'GET') {
-        return error('METHOD_NOT_ALLOWED', '지원하지 않는 요청 방식입니다.', 405, { ...headers, Allow: 'GET, OPTIONS' });
+      const methods = media ? ['GET', 'HEAD'] : ['GET'];
+      if (request.method === 'OPTIONS') return preflight(request, headers, methods);
+      if (!methods.includes(request.method)) {
+        return error('METHOD_NOT_ALLOWED', '지원하지 않는 요청 방식입니다.', 405, { ...headers, Allow: [...methods, 'OPTIONS'].join(', ') });
       }
       if (request.headers.has('Origin') && !headers['Access-Control-Allow-Origin']) {
-        return error('ORIGIN_NOT_ALLOWED', '허용되지 않은 브라우저 출처입니다.', 403, { Vary: 'Origin' });
+        const response = error('ORIGIN_NOT_ALLOWED', '허용되지 않은 브라우저 출처입니다.', 403, { Vary: 'Origin' });
+        return request.method === 'HEAD' ? new Response(null, response) : response;
       }
-      return getData(resource, env).then(response => {
+      const response = media ? getMedia(request, env) : getData(resource, env);
+      return response.then(response => {
         for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
-        return response;
+        return request.method === 'HEAD' ? new Response(null, response) : response;
       });
     }
     if (pathname !== '/api/v1/health') return error('ROUTE_NOT_FOUND', '요청한 경로가 없습니다.', 404);

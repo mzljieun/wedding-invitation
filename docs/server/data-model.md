@@ -73,4 +73,6 @@ JPEG 또는 WebP 웹용 파일을 사전 최적화하고 EXIF/GPS를 제거합�
 
 ## 로컬 fixture
 
-fixtures/seed.sql은 공개 가능한 예시 연락처 2개와 비공개 가족 1개, 송금 금지 예시 계좌 1개와 비공개 계좌 1개, 완전한 예시 사진 metadata 2개·비공개 사진 1개·확대본 없는 사진 1개를 넣습니다. 모든 전화는 null입니다. 실제 파일은 없으며 incomplete 사진도 목록에서 제외되는지 확인하기 위한 데이터입니다. INSERT OR IGNORE로 재실행 시 기존 행·공개 상태를 덮어쓰지 않습니다. migration 초기 상태는 draft입니다.
+fixtures/seed.sql은 공개 가능한 예시 연락처 2개와 비공개 가족 1개, 송금 금지 예시 계좌 1개와 비공개 계좌 1개, 완전한 예시 사진 metadata 2개·비공개 사진 1개·확대본 없는 사진 1개를 넣습니다. 모든 전화는 null입니다. db:seed만 실행하면 실제 파일은 없으며 incomplete 사진도 목록에서 제외되는지 확인하기 위한 데이터입니다. INSERT OR IGNORE로 재실행 시 기존 행·공개 상태를 덮어쓰지 않습니다. migration 초기 상태는 draft입니다.
+
+후속 로컬 R2 단계의 media:seed는 fixtures/media/manifest.json에 맞춰 공개 예시 2장의 파일 metadata만 실제 가짜 JPEG 정보로 갱신합니다. 공개 상태·version은 유지합니다. 실제 등록 흐름과 구분하며 [로컬 R2 안내](local-r2.md)에 실행 순서를 기록했습니다.

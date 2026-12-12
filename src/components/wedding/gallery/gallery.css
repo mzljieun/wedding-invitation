@@ -203,3 +203,62 @@ html:has(.wedding-gallery__dialog[open]) { overflow: hidden; }
   letter-spacing: .16em;
   pointer-events: none;
 }
+
+.wedding-gallery__status {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-height: 150px;
+  align-content: center;
+  margin-top: 26px;
+  padding: 24px 16px;
+  border: 1px solid var(--wedding-rule);
+  border-radius: 9px;
+  color: var(--wedding-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.wedding-gallery__status p { margin: 0; }
+.wedding-gallery__retry {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.wedding-gallery__image,
+.wedding-gallery__full-image { position: relative; }
+.wedding-gallery__image-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 22px;
+  color: inherit;
+  font: 13px/1.9 system-ui, sans-serif;
+  text-align: center;
+}
+.wedding-gallery__image-note p { margin: 0; }
+.wedding-gallery__retry-label { text-decoration: underline; text-underline-offset: 4px; }
+.wedding-gallery__track button[data-state="loading"] { cursor: default; }
+.wedding-gallery__track button[data-state="error"] { cursor: pointer; }
+.wedding-gallery__image[data-state="loading"] img,
+.wedding-gallery__full-image[data-state="loading"] img { opacity: 0; }
+.wedding-gallery__image[data-state="loaded"] img,
+.wedding-gallery__full-image[data-state="loaded"] img { opacity: 1; }
+.wedding-gallery__track img[hidden],
+.wedding-gallery__dialog-photo img[hidden] { display: none; }
+.wedding-gallery__full-image {
+  display: grid;
+  place-items: center;
+  min-width: min(80vw, 320px);
+  min-height: 160px;
+  max-width: 100%;
+}
+.wedding-gallery__dialog button:disabled { opacity: .35; cursor: default; }

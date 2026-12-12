@@ -1,0 +1,46 @@
+[
+  {
+    "photoId": "demo-photo-01",
+    "revision": "v1",
+    "variant": "thumbnail",
+    "file": "demo-01-thumbnail.jpg",
+    "objectKey": "demo/01/v1/thumbnail.jpg",
+    "contentType": "image/jpeg",
+    "width": 800,
+    "height": 1200,
+    "byteSize": 20301
+  },
+  {
+    "photoId": "demo-photo-01",
+    "revision": "v1",
+    "variant": "full",
+    "file": "demo-01-full.jpg",
+    "objectKey": "demo/01/v1/full.jpg",
+    "contentType": "image/jpeg",
+    "width": 1200,
+    "height": 1800,
+    "byteSize": 41720
+  },
+  {
+    "photoId": "demo-photo-02",
+    "revision": "v1",
+    "variant": "thumbnail",
+    "file": "demo-02-thumbnail.jpg",
+    "objectKey": "demo/02/v1/thumbnail.jpg",
+    "contentType": "image/jpeg",
+    "width": 800,
+    "height": 1200,
+    "byteSize": 20222
+  },
+  {
+    "photoId": "demo-photo-02",
+    "revision": "v1",
+    "variant": "full",
+    "file": "demo-02-full.jpg",
+    "objectKey": "demo/02/v1/full.jpg",
+    "contentType": "image/jpeg",
+    "width": 1200,
+    "height": 1800,
+    "byteSize": 41623
+  }
+]

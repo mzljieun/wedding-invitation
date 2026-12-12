@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import './gifts.css';
-import { accountGroups } from '../../../data/wedding.js';
+import { invitationApi } from '../../../services/api/invitation-api.js';
+import useDeferredApiData from '../../../hooks/useDeferredApiData.js';
 
+const sides = [{ side: 'groom', label: '신랑측' }, { side: 'bride', label: '신부측' }];
 
-export default function WeddingGifts() {
+export default function WeddingGifts({ api = invitationApi } = {}) {
   const [feedback, setFeedback] = useState(null);
+  const [openSides, setOpenSides] = useState([]);
+  const { status, data, retry } = useDeferredApiData(api.getAccounts, openSides.length > 0);
 
   useEffect(() => {
     if (!feedback) return;
@@ -30,20 +34,28 @@ export default function WeddingGifts() {
         모든 분께 진심으로 감사드립니다.
       </p>
       <div className="wedding-gifts__groups">
-        {accountGroups.map(({ label, accounts }) => (
-          <details key={label}>
+        {sides.map(({ side, label }) => {
+          const accounts = data?.groups.find(group => group.side === side)?.accounts || [];
+          return <details key={side} onToggle={event => {
+            const open = event.currentTarget.open;
+            setOpenSides(current => open ? [...new Set([...current, side])] : current.filter(value => value !== side));
+          }}>
             <summary>{label} 마음 전하기 <span aria-hidden="true" /></summary>
-            {accounts.length === 0 ? (
+            {status !== 'ready' ? (
+              <div className="wedding-gifts__pending" role="status" aria-busy={status === 'loading'}>
+                <p>{status === 'idle' || status === 'loading' ? '계좌 정보를 불러오고 있어요.'
+                  : status === 'error' ? '계좌 정보를 불러오지 못했어요.' : '계좌 정보는 준비 중입니다.'}</p>
+                {status === 'error' && <button type="button" className="wedding-gifts__retry" onClick={retry}>다시 불러오기</button>}
+              </div>
+            ) : accounts.length === 0 ? (
               <p className="wedding-gifts__pending">계좌 정보는 준비 중입니다.</p>
             ) : (
               <ul className="wedding-gifts__accounts">
-                {accounts.map(({ holder, bank, number, example }, index) => {
-                  const id = `${label}-${index}`;
+                {accounts.map(({ id, holder, bank, number }) => {
                   return (
                     <li key={id}>
                       <div>
                         <strong>{holder}</strong>
-                        {example && <span className="wedding-gifts__example">예시 · 송금하지 마세요</span>}
                         <p>{bank} <span>{number}</span></p>
                       </div>
                       <div className="wedding-gifts__copy">
@@ -64,8 +76,8 @@ export default function WeddingGifts() {
                 })}
               </ul>
             )}
-          </details>
-        ))}
+          </details>;
+        })}
       </div>
     </section>
   );

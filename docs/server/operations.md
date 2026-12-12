@@ -1,6 +1,6 @@
 # 운영·키·비용
 
-상태: 설계. 실제 서비스 가입·결제·리소스 생성 전입니다.
+상태: 운영 설계. Cloudflare 계정 준비·Wrangler OAuth 로그인 확인 완료(2026-12-02). 검증용 D1 wedding-invitation-staging에 업무 테이블 5개·인덱스 3개·draft 기본 설정을 적용했습니다. 5-5단계에 가짜 연락처 3개·송금 금지 계좌 2개·사진 기록 4개·파일 metadata 7개를 등록했고 원격은 draft·버전 1을 유지합니다. R2 조회·생성이 가능함을 확인하고 비공개 Standard 버킷 wedding-invitation-staging-photos에 도형 JPEG 4개만 등록·검증했습니다. 카드/청구 상세와 실제 비용은 조회하지 않았습니다. [검증 환경 준비](cloudflare-staging.md)를 참고합니다.
 
 ## 보호되는 것과 남는 한계
 
@@ -23,6 +23,14 @@ Workers는 허용한 DB 필드·공개 사진만 반환합니다. DB·R2에 직�
 파일을 등록하는 것과 공개하는 것을 구분합니다. 사진 파일과 DB metadata가 준비되기 전에는 공개하지 않습니다. DB 백업·내보내기 파일과 원본 사진은 저장소 밖에서 보관합니다. 동의받은 정보만 등록하고, 예식 후 보존·삭제 시점은 운영 단계에서 정합니다.
 
 ## 키와 환경 구분
+
+현재 프런트 공개 설정 검사와 predeploy 빌드·비밀 설정 Git 제외를 적용했습니다. GitHub Pages에는 공개 API 주소만 넣고 Cloudflare 배포 토큰·서버 비밀키를 전달하지 않습니다. 구체적인 저장 위치·CI 계획·검증 결과는 [인증값과 프런트 배포](secrets.md)를 참고합니다.
+
+2026-12-02 개발 도구 로그인: 기존 server의 Wrangler 4.168.0으로 미인증 상태를 확인한 뒤, 사용자가 브라우저에서 OAuth를 승인했습니다. 요청 권한은 account:read·user:read·workers:write·workers_scripts:write·d1:write이며 갱신용 offline_access가 자동 포함됩니다. 후속 whoami로 로그인을 확인했습니다. 인증 정보는 저장소 밖 Wrangler 사용자 설정에 보관되고 문서·Git에 복사하지 않습니다. 리소스 생성·업로드·배포는 이 로그인 단계에 실행하지 않았습니다.
+
+선택한 권한은 Wrangler 기본 전체 권한보다 적어 whoami가 미사용 기능의 기본 권한 누락을 안내할 수 있습니다. 실제 후속 명령에 필요한 권한이 확인되는 경우 그 용도를 설명하고 사용자가 브라우저에서 승인합니다. 현재 로그인 검증은 리소스 생성 권한의 실제 실행 검증과 구분합니다.
+
+[Wrangler 로그인 공식 안내](https://developers.cloudflare.com/workers/wrangler/commands/general/#login)
 
 | 값 | 위치 | 브라우저 노출 |
 | --- | --- | --- |

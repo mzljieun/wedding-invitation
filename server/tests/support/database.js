@@ -1,12 +1,12 @@
 import * as sqliteModule from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
-export function createTestDatabase() {
+export function createTestDatabase(seed = 'seed.sql') {
   const Database = sqliteModule.Database ?? sqliteModule.DatabaseSync;
   const sqlite = new Database(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON');
   sqlite.exec(readFileSync(new URL('../../migrations/0001_initial.sql', import.meta.url), 'utf8'));
-  sqlite.exec(readFileSync(new URL('../../fixtures/seed.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL(`../../fixtures/${seed}`, import.meta.url), 'utf8'));
 
   // Execute the production SQL against SQLite, adapting only D1's method shape.
   function prepare(sql, values = []) {

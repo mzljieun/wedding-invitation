@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
-const INTRO_DELAY_MS = 350;
-const INTRO_MINIMUM_MS = 900;
-// The loading background fades for 500ms after a 100ms delay.
-const INTRO_EXIT_MS = 600;
+const INTRO_MINIMUM_MS = 700;
+// Keep this in sync with the loading background fade.
+const INTRO_EXIT_MS = 400;
 
 export default function useIntroTransition(ready) {
-  const [phase, setPhase] = useState('waiting');
+  const [phase, setPhase] = useState('intro');
   const [reduced, setReduced] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const shownAt = useRef(null);
+  if (shownAt.current === null) shownAt.current = performance.now();
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,13 +22,8 @@ export default function useIntroTransition(ready) {
     let timer;
     if (phase === 'complete') return;
 
-    if (ready && (reduced || phase === 'waiting')) {
+    if (ready && reduced) {
       setPhase('complete');
-    } else if (phase === 'waiting') {
-      timer = setTimeout(() => {
-        shownAt.current = performance.now();
-        setPhase('intro');
-      }, INTRO_DELAY_MS);
     } else if (phase === 'intro' && ready) {
       const remaining = Math.max(0, INTRO_MINIMUM_MS - (performance.now() - shownAt.current));
       timer = setTimeout(() => setPhase('exiting'), remaining);

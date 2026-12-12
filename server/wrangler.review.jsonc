@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wedding-invitation-review",
+  "main": "src/review/index.js",
+  "compatibility_date": "2026-11-25",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "https://floral-limit-6543.cloudflareaccess.com",
+    "ACCESS_AUD": "a3e919e3f129e75bad3c5fd303ab517aadf9b4c1196b2e83977b3f8f49206535"
+  },
+  "d1_databases": [
+    {
+      "binding": "REVIEW_DB",
+      "database_name": "wedding-invitation-production",
+      "database_id": "f5328720-7989-4d87-9e8d-8a3d4e0c74c2"
+    }
+  ],
+  "assets": {
+    "directory": "../dist-private-review",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}

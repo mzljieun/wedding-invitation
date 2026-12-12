@@ -1,5 +1,9 @@
 # 로컬 D1과 가짜 데이터 조회
 
+이 문서는 2단계 D1 구현 기록입니다. 이후 추가한 파일 조회와 현재 실행 순서는 [로컬 R2 안내](local-r2.md)를 참고합니다. 아래의 미구현·12개 테스트 표기는 당시 검증 결과입니다.
+
+최근 사용자 직접 확인용 상태(2026-12-02): 로컬 가짜 DB는 published·버전 5로 유지합니다. Cloudflare 검증 DB는 원격 통합 검사 후 draft·버전 5로 복구했습니다. [원격 통합 확인](cloudflare-staging.md)에 최신 상태를 기록하며, 문서 하단의 직접 조회 기록은 당시 결과입니다.
+
 ## 목표와 범위
 
 DB에 저장한 가짜 연락처·계좌·갤러리 목록을 읽는 단계입니다. 기본 예식 안내·표지·인트로는 여전히 정적이며 프런트 연결은 하지 않습니다. Cloudflare 계정·원격 DB·실제 번호·R2 사진 업로드·배포는 필요하지 않습니다.
@@ -86,3 +90,44 @@ npm --prefix server run check
 로컬 R2에 가짜 이미지 파일을 넣고 /media를 구현합니다. 반환된 사진 URL이 실제 파일로 연결되는지 확인하는 단계이며 실제 웨딩사진·Cloudflare 계정·원격 버킷은 아직 사용하지 않습니다.
 
 참고: [D1 로컬 개발](https://developers.cloudflare.com/d1/best-practices/local-development/), [D1 batch](https://developers.cloudflare.com/d1/worker-api/d1-database/), [Node SQLite](https://nodejs.org/api/sqlite.html).
+
+## 사용자가 직접 확인한 로컬 API 응답 (2026-12-02)
+
+기존 로컬 API가 health 200·데이터 공개 전 404로 동작함을 확인했습니다. 로컬 DB의 모든 항목이 demo ID·예시 이름·null 전화·예시은행/000 계좌임을 건수로 확인한 뒤 로컬 상태만 published로 바꿨습니다. 현재 로컬 버전은 5입니다. 사용자 확인을 위해 이 상태를 유지합니다.
+
+| URL | 실제 확인 결과 |
+| --- | --- |
+| [연락처](http://127.0.0.1:8787/api/v1/contacts) | HTTP 200, 예시 인물 2개·phone null |
+| [계좌](http://127.0.0.1:8787/api/v1/accounts) | HTTP 200, 송금 금지 계좌 1개·신랑측 빈 배열 |
+| [사진 목록](http://127.0.0.1:8787/api/v1/photos) | HTTP 200, 완전한 공개 후보 사진 2개 |
+| [첫 썸네일](http://127.0.0.1:8787/api/v1/media/demo-photo-02/v1/thumbnail) | HTTP 200, image/jpeg |
+
+브라우저 주소창 또는 GET 요청 도구에서 조회할 수 있습니다. 터미널에서는 아래 명령이 상태·헤더·JSON 본문을 보여줍니다. 조회 토큰을 입력하지 않습니다.
+
+```sh
+curl -i http://127.0.0.1:8787/api/v1/accounts
+```
+
+실제 받은 계좌 응답입니다.
+
+```json
+{
+  "version": 5,
+  "data": {
+    "groups": [
+      {"side": "groom", "accounts": []},
+      {"side": "bride", "accounts": [
+        {"id": "demo-account", "holder": "예시 신부 · 송금 금지", "bank": "예시은행", "number": "000-0000-0000"}
+      ]}
+    ]
+  }
+}
+```
+
+세 API와 썸네일을 실제 HTTP로 확인하고 내부 object_key·공개 플래그·비공개/불완전 항목이 JSON에 없는 것을 검사했습니다. 브라우저 패널 열기는 요청했으나 표시·개발자 도구를 직접 조작해 확인하지는 않았습니다.
+
+이 상태는 127.0.0.1의 로컬 Worker·로컬 DB에만 해당합니다. Cloudflare 검증 DB는 여전히 draft·버전 1이고 원격 Worker는 미배포입니다. 로컬 확인을 마치고 준비 상태로 돌릴 때는 server 폴더에서 아래 명령을 사용합니다. 이번에는 직접 확인을 위해 이 복구 명령을 실행하지 않았습니다.
+
+```sh
+npm exec -- wrangler d1 execute DB --local --config wrangler.jsonc --command "UPDATE publication_settings SET status='draft',version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id='main'"
+```

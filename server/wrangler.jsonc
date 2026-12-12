@@ -15,5 +15,12 @@
       "migrations_dir": "migrations",
       "remote": false
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "wedding-invitation-photos-local",
+      "remote": false
+    }
   ]
 }

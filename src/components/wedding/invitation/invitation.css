@@ -111,6 +111,17 @@ html:has(.wedding-contacts[open]) { overflow: hidden; }
   font-size: 13px;
 }
 .wedding-contacts__role, .wedding-contacts__note { color: #647182; }
+.wedding-contacts__identity { min-width: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.wedding-contacts__number {
+  display: inline-block;
+  max-width: 100%;
+  color: #647182;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
 .wedding-contacts__note { margin: 14px 0 0; font-size: 12px; }
 .wedding-contacts__actions { display: flex; gap: 6px; }
 .wedding-contacts__actions :is(a, button) {
@@ -127,3 +138,24 @@ html:has(.wedding-contacts[open]) { overflow: hidden; }
 }
 .wedding-contacts__actions button:disabled { opacity: .5; }
 .wedding-invitation :focus-visible { outline: 2px solid #647182; outline-offset: 2px; }
+.wedding-contacts__feedback {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-height: 160px;
+  color: #647182;
+  font-size: 13px;
+  text-align: center;
+}
+.wedding-contacts__feedback p { margin: 0; }
+.wedding-contacts__feedback button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid #d6dee8;
+  border-radius: 8px;
+  background: #fff;
+  color: #34475d;
+  font: inherit;
+  cursor: pointer;
+}

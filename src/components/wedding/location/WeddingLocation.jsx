@@ -7,19 +7,10 @@ import { wedding } from '../../../data/wedding.js';
 const { address: venueAddress, parkingAddress, naverMap } = wedding;
 const mapAlt = '더화이트베일 약도: 남부터미널역 4번 출구에서 예식장으로 오는 길과 맞은편 전용 주차타워 위치';
 
-function sharedLink(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 const navigation = [
   { name: '네이버지도', mark: 'N', theme: 'naver', href: naverMap },
-  { name: '티맵', mark: 'T', theme: 'tmap', href: sharedLink(import.meta.env.VITE_TMAP_DESTINATION_URL) },
-  { name: '카카오내비', mark: 'K', theme: 'kakao', href: sharedLink(import.meta.env.VITE_KAKAO_NAVI_DESTINATION_URL) },
+  { name: '티맵', mark: 'T', theme: 'tmap', href: wedding.tmap },
+  { name: '카카오맵', mark: 'K', theme: 'kakao', href: wedding.kakaoMap },
 ];
 
 export default function WeddingLocation() {

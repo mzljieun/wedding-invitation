@@ -2,7 +2,7 @@ import ContactsDialog from './ContactsDialog.jsx';
 import { families } from '../../../data/wedding.js';
 import './invitation.css';
 
-export default function Invitation() {
+export default function Invitation({ api } = {}) {
   return (
     <section className="wedding-invitation" aria-labelledby="invitation-title">
       <p className="wedding-invitation__label" lang="en">INVITATION</p>
@@ -19,7 +19,7 @@ export default function Invitation() {
           </p>
         ))}
       </div>
-      <ContactsDialog />
+      <ContactsDialog api={api} />
     </section>
   );
 }

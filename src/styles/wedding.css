@@ -6,6 +6,12 @@
   --wedding-photo-mat: #e5e9ef;
 }
 
+/* Keep focus transfers accessible, without rings after touch/mouse activation.
+   Text inputs retain their own focus styling. Keyboard focus-visible rules stay. */
+.wedding-preview[data-focus-input="pointer"] :is(button, a, [tabindex="-1"]):focus {
+  outline: none;
+}
+
 /* Apply the surround only while the invitation is mounted. */
 html:has(.wedding-preview),
 body:has(.wedding-preview) {
